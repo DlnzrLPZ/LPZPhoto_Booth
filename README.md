@@ -1,4 +1,4 @@
-# Shark's Booth
+# LPZ's Booth
 
 A free photo booth in your browser. Take four photos with a countdown, add a filter and stickers, and download the strip. Online mode lets two people share one strip with a room code.
 
