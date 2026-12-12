@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shark's Booth</title>
+<meta name="description" content="A free photo booth in your browser. Take four photos, add a filter and stickers, and download your strip.">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap bar">
+  <span class="brand">Shark's Booth</span>
+</header>
+
+<section class="wrap hero">
+  <h1>Four photos, one strip.</h1>
+  <p>Open your camera, pick a filter, and download the result. Free, no account.</p>
+</section>
+
+<main class="wrap layout">
+  <section class="booth" aria-label="Booth">
+    <div class="stage" id="stage">
+      <video id="video" autoplay playsinline muted></video>
+      <div class="stickers" id="stickers"></div>
+      <div class="count" id="count" hidden aria-live="assertive"></div>
+      <div class="flash" id="flash"></div>
+      <div class="notice" id="notice" hidden>
+        <p id="noticeText"></p>
+        <button class="btn line" id="retry" type="button">Try again</button>
+      </div>
+    </div>
+    <div class="status">
+      <span class="live"><span class="dot"></span><span id="shotText">Ready</span></span>
+      <span id="filterText">Filter: Normal</span>
+    </div>
+
+    <div class="row"><span class="lab">Filter</span><div class="group" id="filters"></div></div>
+    <div class="row"><span class="lab">Stickers</span><div class="group tight" id="stickerBtns"></div></div>
+    <div class="row between">
+      <div class="timer">
+        <span class="lab">Timer</span>
+        <div class="group" id="timers">
+          <button class="tb" type="button" data-timer="3" aria-pressed="true">3s</button>
+          <button class="tb" type="button" data-timer="5" aria-pressed="false">5s</button>
+        </div>
+      </div>
+      <button class="btn fill" id="take" type="button" disabled>Take 4 photos</button>
+    </div>
+  </section>
+
+  <aside class="side" aria-label="Photo strip">
+    <div class="meta"><span>Your strip</span><span id="stripCount">0 of 4</span></div>
+    <div class="strip" id="strip" data-color="black">
+      <div class="frame"></div><div class="frame"></div><div class="frame"></div><div class="frame"></div>
+      <div class="cap" id="cap">Shark's Booth 2026</div>
+    </div>
+
+    <div class="field">
+      <label for="caption">Caption</label>
+      <input id="caption" type="text" value="Shark's Booth 2026" maxlength="40">
+    </div>
+    <div class="colors" id="colors">
+      <span>Strip color</span>
+      <button type="button" class="swatch" data-color="black" aria-label="Black strip" aria-pressed="true" style="--c:#111"></button>
+      <button type="button" class="swatch" data-color="white" aria-label="White strip" aria-pressed="false" style="--c:#fff"></button>
+      <button type="button" class="swatch" data-color="gray" aria-label="Gray strip" aria-pressed="false" style="--c:#bdbdbd"></button>
+    </div>
+    <div class="actions">
+      <button class="btn line" id="download" type="button" disabled>Download strip</button>
+      <button class="tb muted" id="reset" type="button" disabled>Retake all</button>
+    </div>
+  </aside>
+</main>
+
+<footer class="wrap foot">Photos stay in your browser. Nothing is uploaded.</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
