@@ -26,7 +26,8 @@ const STRIP_COLORS = { black: ['#111111', '#ffffff'], white: ['#ffffff', '#11111
 const SHOTS = 4;
 
 const $ = (id) => document.getElementById(id);
-const video = $('video'), count = $('count'), flash = $('flash');
+const video = $('video'), remote = $('remote'), stage = $('stage'), count = $('count'), flash = $('flash');
+let stream;
 const takeBtn = $('take'), downloadBtn = $('download'), resetBtn = $('reset');
 const state = { filter: 'normal', stickers: new Set(), timer: 3, color: 'black', shots: [], busy: false };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -45,7 +46,7 @@ for (const [id, [name]] of Object.entries(FILTERS)) {
   b.onclick = () => {
     state.filter = id;
     press($('filters'), b);
-    video.style.filter = FILTERS[id][1];
+    video.style.filter = remote.style.filter = FILTERS[id][1];
     $('filterText').textContent = 'Filter: ' + name;
   };
   $('filters').append(b);
@@ -100,10 +101,11 @@ async function startCamera() {
     return showNotice("This browser can't open the camera. Open the site over https, or use a current Chrome, Firefox or Safari.");
   }
   try {
-    video.srcObject = await navigator.mediaDevices.getUserMedia({
+    stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } },
       audio: false,
     });
+    video.srcObject = stream;
     takeBtn.disabled = false;
   } catch {
     showNotice('The camera is blocked. Allow camera access for this site in your browser, then press Try again.');
@@ -115,25 +117,34 @@ function showNotice(text) {
 }
 $('retry').onclick = startCamera;
 
-// capture one 800x600 photo: what the stage shows, with filter and stickers baked in
+// draw a video into a box, cropped to fill it
+function drawCover(ctx, v, dx, dy, dw, dh, mirror) {
+  const k = Math.max(dw / v.videoWidth, dh / v.videoHeight);
+  const sw = dw / k, sh = dh / k;
+  ctx.save();
+  ctx.translate(mirror ? dx + dw : dx, dy);
+  if (mirror) ctx.scale(-1, 1);
+  ctx.drawImage(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, 0, 0, dw, dh);
+  ctx.restore();
+}
+
+// capture one 800x600 photo: what the stage shows, with filter and stickers baked in.
+// Paired, you take the left half and your friend the right; stickers sit on your half.
 function capture() {
   const W = 800, H = 600;
   const c = document.createElement('canvas');
   c.width = W;
   c.height = H;
   const ctx = c.getContext('2d');
-  const vw = video.videoWidth, vh = video.videoHeight;
-  const k = Math.max(W / vw, H / vh);
-  const sw = W / k, sh = H / k;
-  ctx.save();
+  const paired = stage.classList.contains('paired');
+  const sw = paired ? W / 2 : W;
   ctx.filter = FILTERS[state.filter][1]; // shortcut: ignored where ctx.filter is missing (older Safari), upgrade by pixel-filtering
-  ctx.translate(W, 0);
-  ctx.scale(-1, 1);
-  ctx.drawImage(video, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, W, H);
-  ctx.restore();
+  drawCover(ctx, video, 0, 0, sw, H, true);
+  if (paired) drawCover(ctx, remote, sw, 0, sw, H, false);
+  ctx.filter = 'none';
   for (const id of state.stickers) {
     const s = STICKERS[id];
-    ctx.drawImage(stickerImgs[id], s.x * W, s.y * H, s.w * W, s.w * W);
+    ctx.drawImage(stickerImgs[id], s.x * sw, s.y * H, s.w * sw, s.w * sw);
   }
   return c;
 }
@@ -150,7 +161,7 @@ function renderStrip() {
   downloadBtn.disabled = resetBtn.disabled = state.busy || state.shots.length === 0;
 }
 
-async function run() {
+async function run(timer) {
   if (state.busy) return;
   state.busy = true;
   state.shots = [];
@@ -158,7 +169,7 @@ async function run() {
   renderStrip();
   for (let i = 0; i < SHOTS; i++) {
     $('shotText').textContent = `Photo ${i + 1} of ${SHOTS}`;
-    for (let n = state.timer; n > 0; n--) {
+    for (let n = timer; n > 0; n--) {
       count.textContent = n;
       count.hidden = false;
       await sleep(1000);
@@ -175,7 +186,10 @@ async function run() {
   $('shotText').textContent = 'Done';
   renderStrip();
 }
-takeBtn.onclick = run;
+takeBtn.onclick = () => {
+  conn?.open && conn.send({ type: 'start', timer: state.timer }); // friend's booth runs the same countdown
+  run(state.timer);
+};
 
 resetBtn.onclick = () => {
   state.shots = [];
@@ -207,5 +221,96 @@ downloadBtn.onclick = () => {
   });
 };
 
+// online mode: the room code is the PeerJS id; the host answers the guest's call with their camera
+const PREFIX = 'lpzbooth-'; // keeps our ids apart from other apps on the free PeerJS server
+let peer, conn;
+const roomMsg = (t) => ($('roomMsg').textContent = t);
+const showCode = (code) => {
+  $('code').textContent = code;
+  ['code', 'copyCode', 'copyLink'].forEach((id) => ($(id).hidden = !code));
+};
+
+function leave() {
+  peer?.destroy();
+  peer = conn = null;
+  stage.classList.remove('paired');
+  remote.srcObject = null;
+  showCode('');
+}
+
+function listen() {
+  peer.on('call', (call) => {
+    call.answer(stream);
+    call.on('stream', showRemote);
+  });
+  peer.on('connection', setConn);
+  peer.on('error', (e) =>
+    roomMsg(
+      e.type === 'peer-unavailable'
+        ? 'No room with that code. Check it and try again.'
+        : "Couldn't connect. Some school Wi-Fi and phone data block direct links, so try another network."
+    )
+  );
+}
+
+function showRemote(s) {
+  remote.srcObject = s;
+  remote.onloadedmetadata = () => stage.classList.add('paired');
+}
+
+function setConn(c) {
+  conn = c;
+  c.on('open', () => roomMsg('Connected. Either of you can press Take 4 photos.'));
+  c.on('data', (m) => m.type === 'start' && run(Number(m.timer) || 3));
+  c.on('close', () => {
+    stage.classList.remove('paired');
+    roomMsg('Your friend left the room.');
+  });
+}
+
+function make() {
+  if (!stream) return roomMsg('Allow your camera first, then make a room.');
+  leave();
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  const code = Array.from(bytes, (b) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
+  peer = new Peer(PREFIX + code);
+  listen();
+  peer.on('open', () => {
+    showCode(code);
+    roomMsg('Send the code to your friend. Waiting for them to join.');
+  });
+}
+
+function join(code) {
+  if (!stream) return roomMsg('Allow your camera first, then join a room.');
+  leave();
+  const id = PREFIX + code.trim().toUpperCase();
+  peer = new Peer();
+  listen();
+  peer.on('open', () => {
+    setConn(peer.connect(id));
+    peer.call(id, stream).on('stream', showRemote);
+    roomMsg('Connecting...');
+  });
+}
+
+function setMode(mode) {
+  press($('modes'), $('modes').querySelector(`[data-mode="${mode}"]`));
+  $('room').hidden = mode !== 'online';
+  if (mode === 'solo') leave();
+}
+$('modes').onclick = (e) => e.target.dataset.mode && setMode(e.target.dataset.mode);
+$('make').onclick = make;
+$('joinBtn').onclick = () => join($('join').value);
+$('copyCode').onclick = () => navigator.clipboard.writeText($('code').textContent);
+$('copyLink').onclick = () =>
+  navigator.clipboard.writeText(`${location.origin}${location.pathname}?room=${$('code').textContent}`);
+
 renderStrip();
-startCamera();
+const roomParam = new URLSearchParams(location.search).get('room'); // shared link: join straight away
+startCamera().then(() => {
+  if (!roomParam) return;
+  setMode('online');
+  $('join').value = roomParam;
+  join(roomParam);
+});

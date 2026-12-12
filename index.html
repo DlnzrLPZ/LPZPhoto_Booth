@@ -11,6 +11,10 @@
 <body>
 <header class="wrap bar">
   <span class="brand">Shark's Booth</span>
+  <nav class="nav" id="modes">
+    <button class="tb" type="button" data-mode="solo" aria-pressed="true">Solo</button>
+    <button class="tb" type="button" data-mode="online" aria-pressed="false">Online</button>
+  </nav>
 </header>
 
 <section class="wrap hero">
@@ -20,8 +24,24 @@
 
 <main class="wrap layout">
   <section class="booth" aria-label="Booth">
+    <div class="room" id="room" hidden>
+      <div class="row">
+        <span class="lab">Room</span>
+        <button class="btn fill" id="make" type="button">Make a room</button>
+        <span class="code" id="code" hidden></span>
+        <button class="btn line" id="copyCode" type="button" hidden>Copy code</button>
+        <button class="btn line" id="copyLink" type="button" hidden>Copy link</button>
+      </div>
+      <div class="row">
+        <label class="lab" for="join">Join</label>
+        <input id="join" type="text" placeholder="R4T9PB" maxlength="6" autocomplete="off" autocapitalize="characters">
+        <button class="btn line" id="joinBtn" type="button">Join room</button>
+      </div>
+      <p class="msg" id="roomMsg" role="status">Make a room and send the code to a friend, or type the code they sent you.</p>
+    </div>
     <div class="stage" id="stage">
       <video id="video" autoplay playsinline muted></video>
+      <video id="remote" autoplay playsinline muted></video>
       <div class="stickers" id="stickers"></div>
       <div class="count" id="count" hidden aria-live="assertive"></div>
       <div class="flash" id="flash"></div>
@@ -73,8 +93,9 @@
   </aside>
 </main>
 
-<footer class="wrap foot">Photos stay in your browser. Nothing is uploaded.</footer>
+<footer class="wrap foot">Photos stay in your browser. Nothing is uploaded. In online mode, video goes directly between you and your friend.</footer>
 
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
