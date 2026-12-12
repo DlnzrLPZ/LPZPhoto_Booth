@@ -17,8 +17,8 @@ Then open http://localhost:8000.
 ## Files
 
 - `index.html`: page structure
-- `style.css`: layout and theme
-- `app.js`: camera, filters, stickers, strip, download
+- `assets/css/style.css`: layout and theme
+- `assets/js/app.js`: camera, filters, stickers, strip, download
 
 Plain HTML, CSS and JavaScript. No build step.
 
