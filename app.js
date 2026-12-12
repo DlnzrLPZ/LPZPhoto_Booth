@@ -52,16 +52,62 @@ for (const [id, [name]] of Object.entries(FILTERS)) {
   $('filters').append(b);
 }
 
-// stickers: one overlay image and one toggle button each
+// stickers: a toggle button each; drag one on the stage to move it, slider or arrow keys to resize or nudge
 const stickerImgs = {};
+let selected = null, drag = null;
+const sizeInput = $('size');
+function place(id) {
+  const s = STICKERS[id], img = stickerImgs[id];
+  img.style.cssText = `left:${s.x * 100}%;top:${s.y * 100}%;width:${s.w * 100}%`;
+}
+function move(id, x, y) {
+  const s = STICKERS[id];
+  const r = $('stickers').getBoundingClientRect();
+  s.x = Math.min(Math.max(x, 0), 1 - s.w);
+  s.y = Math.min(Math.max(y, 0), 1 - (s.w * r.width) / r.height);
+  place(id);
+}
+function select(id) {
+  selected = id;
+  for (const k in stickerImgs) stickerImgs[k].classList.toggle('sel', k === id);
+  sizeInput.disabled = !id;
+  if (id) sizeInput.value = Math.round(STICKERS[id].w * 100);
+}
+sizeInput.oninput = () => {
+  STICKERS[selected].w = sizeInput.value / 100;
+  move(selected, STICKERS[selected].x, STICKERS[selected].y);
+};
+
 for (const [id, s] of Object.entries(STICKERS)) {
   const img = new Image();
   img.src = s.src;
-  img.alt = '';
+  img.alt = s.label + ' sticker';
   img.hidden = true;
-  img.style.cssText = `left:${s.x * 100}%;top:${s.y * 100}%;width:${s.w * 100}%`;
+  img.tabIndex = 0;
+  img.draggable = false;
   $('stickers').append(img);
   stickerImgs[id] = img;
+  place(id);
+
+  img.onpointerdown = (e) => {
+    select(id);
+    img.setPointerCapture(e.pointerId);
+    const r = $('stickers').getBoundingClientRect();
+    drag = { dx: e.clientX - r.left - s.x * r.width, dy: e.clientY - r.top - s.y * r.height };
+  };
+  img.onpointermove = (e) => {
+    if (!drag || selected !== id) return;
+    const r = $('stickers').getBoundingClientRect();
+    move(id, (e.clientX - r.left - drag.dx) / r.width, (e.clientY - r.top - drag.dy) / r.height);
+  };
+  img.onpointerup = img.onpointercancel = () => (drag = null);
+  img.onfocus = () => select(id);
+  img.onkeydown = (e) => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    move(id, s.x + d[0] * 0.02, s.y + d[1] * 0.02);
+  };
 
   const b = document.createElement('button');
   b.type = 'button';
@@ -74,6 +120,8 @@ for (const [id, s] of Object.entries(STICKERS)) {
     on ? state.stickers.add(id) : state.stickers.delete(id);
     img.hidden = !on;
     b.setAttribute('aria-pressed', on);
+    if (on) select(id);
+    else if (selected === id) select(null);
   };
   $('stickerBtns').append(b);
 }
@@ -93,6 +141,16 @@ $('colors').onclick = (e) => {
   press($('colors'), b);
 };
 $('caption').oninput = (e) => ($('cap').textContent = e.target.value);
+
+// theme: the inline script in index.html sets data-theme before first paint
+const root = document.documentElement;
+const showTheme = () => ($('theme').textContent = root.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode');
+$('theme').onclick = () => {
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+  showTheme();
+};
+showTheme();
 
 // camera
 async function startCamera() {
