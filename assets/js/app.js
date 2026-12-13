@@ -285,15 +285,16 @@ const PREFIX = 'lpzbooth-'; // keeps our ids apart from other apps on the free P
 // TURN relay for networks that block direct links (school Wi-Fi, some phone data).
 // Paste the username and password from your expressturn.com dashboard.
 // Anyone can read these in the page source, so use a free account made for this site.
-const TURN_USER = '';
-const TURN_PASS = '';
-const ICE_SERVERS = [{ urls: 'stun:stun.expressturn.com:3478' }, { urls: 'stun:stun.l.google.com:19302' }];
+const TURN_USER = '000000002112458803';
+const TURN_PASS = 'yMYz/Rzm1C/4wy3kgfwDEw6yRH8=';
+const ICE_SERVERS = [{ urls: 'stun:free.expressturn.com:3478' }, { urls: 'stun:stun.l.google.com:19302' }];
 if (TURN_USER && TURN_PASS) {
   ICE_SERVERS.push({
     urls: [
-      'turn:relay1.expressturn.com:3478',
-      'turn:relay1.expressturn.com:3478?transport=tcp',
-      'turns:relay1.expressturn.com:443',
+      'turn:free.expressturn.com:3478',
+      'turn:free.expressturn.com:3478?transport=tcp',
+      'turn:free.expressturn.com:443?transport=tcp',
+      'turns:free.expressturn.com:443',
     ],
     username: TURN_USER,
     credential: TURN_PASS,
