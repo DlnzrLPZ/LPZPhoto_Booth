@@ -47,10 +47,22 @@ const SHOTS = 4;
 
 const $ = (id) => document.getElementById(id);
 const video = $('video'), remote = $('remote'), stage = $('stage'), count = $('count'), flash = $('flash');
-let stream;
+let stream, cameraFacing = 'user', switchingCamera = false;
+const mediaCalls = new Set();
 const takeBtn = $('take'), downloadBtn = $('download'), resetBtn = $('reset');
-const state = { filter: 'normal', stickers: new Set(), timer: 3, color: '#111111', shots: [], busy: false };
+const switchCameraBtn = $('switchCamera');
+const state = { filter: 'normal', stickers: new Set(), timer: 3, color: '#111111', layout: 'vertical', shots: [], busy: false };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function animateChange(el) {
+  el.classList.remove('changed');
+  void el.offsetWidth;
+  el.classList.add('changed');
+}
+function setShotText(text) {
+  $('shotText').textContent = text;
+  animateChange($('shotText'));
+}
 
 function press(group, btn) {
   group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === btn));
@@ -68,6 +80,7 @@ for (const [id, [name]] of Object.entries(FILTERS)) {
     press($('filters'), b);
     video.style.filter = remote.style.filter = FILTERS[id][1];
     $('filterText').textContent = 'Filter: ' + name;
+    animateChange($('filterText'));
   };
   $('filters').append(b);
 }
@@ -189,6 +202,18 @@ $('theme').onclick = () => {
 };
 showTheme();
 
+// strip layout
+const strip = $('strip');
+$('layout-picker').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-layout]');
+  if (!b) return;
+  state.layout = b.dataset.layout;
+  strip.classList.toggle('collage', state.layout === 'collage');
+  $('layout-picker').querySelectorAll('[data-layout]').forEach((button) =>
+    button.setAttribute('aria-pressed', button === b)
+  );
+});
+
 // camera
 async function startCamera() {
   $('notice').hidden = true;
@@ -201,11 +226,65 @@ async function startCamera() {
       audio: false,
     });
     video.srcObject = stream;
+    cameraFacing = stream.getVideoTracks()[0]?.getSettings().facingMode || 'user';
+    updateCameraControl();
     takeBtn.disabled = false;
+    switchCameraBtn.disabled = false;
   } catch {
     showNotice('The camera is blocked. Allow camera access for this site in your browser, then press Try again.');
   }
 }
+function updateCameraControl() {
+  switchCameraBtn.textContent = cameraFacing === 'environment' ? 'Use front camera' : 'Use rear camera';
+  video.style.transform = cameraFacing === 'environment' ? 'none' : 'scaleX(-1)';
+  $('cameraMsg').textContent = cameraFacing === 'environment' ? 'Rear camera' : 'Front camera';
+  $('cameraNotice').hidden = true;
+}
+async function switchCamera() {
+  if (!stream || state.busy || switchingCamera) return;
+  switchingCamera = true;
+  switchCameraBtn.disabled = true;
+  const oldStream = stream;
+  const oldTrack = oldStream.getVideoTracks()[0];
+  const nextFacing = cameraFacing === 'environment' ? 'user' : 'environment';
+  let nextStream;
+  const changedSenders = [];
+  try {
+    nextStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { exact: nextFacing }, width: { ideal: 1280 }, height: { ideal: 960 } },
+      audio: false,
+    });
+    const nextTrack = nextStream.getVideoTracks()[0];
+    if (!nextTrack) throw new Error('No video track was returned.');
+
+    for (const call of mediaCalls) {
+      const sender = call.peerConnection?.getSenders().find((item) => item.track?.kind === 'video');
+      if (!sender) throw new Error('The online video connection is not ready to switch cameras.');
+      await sender.replaceTrack(nextTrack);
+      changedSenders.push(sender);
+    }
+
+    stream = nextStream;
+    cameraFacing = nextFacing;
+    video.srcObject = nextStream;
+    updateCameraControl();
+    oldStream.getTracks().forEach((track) => track.stop());
+  } catch {
+    for (const sender of changedSenders) {
+      try { await sender.replaceTrack(oldTrack); } catch {}
+    }
+    nextStream?.getTracks().forEach((track) => track.stop());
+    const message = `Couldn't open the ${nextFacing === 'environment' ? 'rear' : 'front'} camera. Keeping the current camera.`;
+    $('cameraMsg').textContent = message;
+    $('cameraNotice').textContent = message;
+    $('cameraNotice').hidden = false;
+    animateChange($('cameraMsg'));
+  } finally {
+    switchingCamera = false;
+    switchCameraBtn.disabled = false;
+  }
+}
+switchCameraBtn.onclick = switchCamera;
 function showNotice(text) {
   $('noticeText').textContent = text;
   $('notice').hidden = false;
@@ -234,7 +313,7 @@ function capture() {
   const paired = stage.classList.contains('paired');
   const sw = paired ? W / 2 : W;
   ctx.filter = FILTERS[state.filter][1]; // shortcut: ignored where ctx.filter is missing (older Safari), upgrade by pixel-filtering
-  drawCover(ctx, video, 0, 0, sw, H, true);
+  drawCover(ctx, video, 0, 0, sw, H, cameraFacing !== 'environment');
   if (paired) drawCover(ctx, remote, sw, 0, sw, H, false);
   ctx.filter = 'none';
   for (const id of state.stickers) {
@@ -249,37 +328,65 @@ function renderStrip() {
   frames.forEach((f, i) => {
     const shot = state.shots[i];
     f.classList.toggle('full', Boolean(shot));
-    if (shot) f.replaceChildren(shot);
-    else f.textContent = i === state.shots.length ? 'Next photo' : '';
+    f.replaceChildren();
+    if (shot) {
+      f.append(shot);
+      const retake = document.createElement('button');
+      retake.type = 'button';
+      retake.className = 'frame-retake';
+      retake.textContent = 'Retake';
+      retake.setAttribute('aria-label', `Retake photo ${i + 1}`);
+      retake.disabled = state.busy;
+      retake.onclick = () => {
+        if (state.busy) return;
+        if (conn?.open) conn.send({ type: 'retake', timer: state.timer, index: i });
+        run(state.timer, i);
+      };
+      f.append(retake);
+    } else {
+      f.textContent = i === state.shots.length ? 'Next photo' : '';
+    }
   });
   $('stripCount').textContent = `${state.shots.length} of ${SHOTS}`;
   downloadBtn.disabled = resetBtn.disabled = state.busy || state.shots.length === 0;
 }
 
-async function run(timer) {
+async function run(timer, frameIndex = null) {
   if (state.busy) return;
+  if (frameIndex !== null && (!Number.isInteger(frameIndex) || !state.shots[frameIndex])) return;
+  timer = [3, 5].includes(Number(timer)) ? Number(timer) : 3;
   state.busy = true;
-  state.shots = [];
+  if (frameIndex === null) state.shots = [];
   takeBtn.disabled = true;
   renderStrip();
-  for (let i = 0; i < SHOTS; i++) {
-    $('shotText').textContent = `Photo ${i + 1} of ${SHOTS}`;
-    for (let n = timer; n > 0; n--) {
-      count.textContent = n;
-      count.hidden = false;
-      await sleep(1000);
+  const indexes = frameIndex === null ? Array.from({ length: SHOTS }, (_, i) => i) : [frameIndex];
+  let completed = true;
+  try {
+    for (const i of indexes) {
+      setShotText(`${frameIndex === null ? 'Photo' : 'Retaking photo'} ${i + 1} of ${SHOTS}`);
+      for (let n = timer; n > 0; n--) {
+        count.textContent = n;
+        count.hidden = false;
+        await sleep(1000);
+      }
+      count.hidden = true;
+      state.shots[i] = capture();
+      renderStrip();
+      flash.classList.add('on');
+      requestAnimationFrame(() => requestAnimationFrame(() => flash.classList.remove('on')));
+      await sleep(320);
     }
+  } catch {
+    completed = false;
+    $('cameraMsg').textContent = 'The photo could not be captured. Check that your camera is still active.';
+    animateChange($('cameraMsg'));
+  } finally {
     count.hidden = true;
-    state.shots.push(capture());
+    state.busy = false;
+    takeBtn.disabled = !stream;
+    setShotText(completed ? (frameIndex === null ? 'Done' : `Photo ${frameIndex + 1} retaken`) : 'Capture failed');
     renderStrip();
-    flash.classList.add('on');
-    requestAnimationFrame(() => requestAnimationFrame(() => flash.classList.remove('on')));
-    await sleep(700);
   }
-  state.busy = false;
-  takeBtn.disabled = false;
-  $('shotText').textContent = 'Done';
-  renderStrip();
 }
 takeBtn.onclick = () => {
   conn?.open && conn.send({ type: 'start', timer: state.timer }); // friend's booth runs the same countdown
@@ -288,13 +395,16 @@ takeBtn.onclick = () => {
 
 resetBtn.onclick = () => {
   state.shots = [];
-  $('shotText').textContent = 'Ready';
+  setShotText('Ready');
   renderStrip();
 };
 
 downloadBtn.onclick = () => {
-  const P = 40, fw = 560, fh = 420, gap = 20, capH = 90;
-  const W = fw + P * 2, H = P + SHOTS * fh + (SHOTS - 1) * gap + capH;
+  const P = 40, gap = 20, capH = 90;
+  const collage = state.layout === 'collage';
+  const fw = collage ? 420 : 560, fh = fw * 3 / 4;
+  const W = collage ? fw * 2 + gap + P * 2 : fw + P * 2;
+  const H = collage ? fh * 2 + gap + P + capH : P + SHOTS * fh + (SHOTS - 1) * gap + capH;
   const c = document.createElement('canvas');
   c.width = W;
   c.height = H;
@@ -302,15 +412,19 @@ downloadBtn.onclick = () => {
   const bg = state.color, fg = inkFor(bg);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
-  state.shots.forEach((shot, i) => ctx.drawImage(shot, P, P + i * (fh + gap), fw, fh));
+  state.shots.forEach((shot, i) => {
+    const x = collage ? P + (i % 2) * (fw + gap) : P;
+    const y = collage ? P + Math.floor(i / 2) * (fh + gap) : P + i * (fh + gap);
+    ctx.drawImage(shot, x, y, fw, fh);
+  });
   ctx.fillStyle = fg;
   ctx.font = "500 28px 'Schibsted Grotesk', system-ui, sans-serif";
   ctx.textAlign = 'center';
-  ctx.fillText($('caption').value, W / 2, H - capH / 2 + 4, fw);
+  ctx.fillText($('caption').value, W / 2, H - capH / 2 + 4, W - P * 2);
   c.toBlob((blob) => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'photo-strip.png';
+    a.download = collage ? 'photo-collage.png' : 'photo-strip.png';
     a.click();
     URL.revokeObjectURL(a.href);
   });
@@ -340,7 +454,15 @@ if (TURN_USER && TURN_PASS) {
 const newPeer = (id) => new Peer(id, { config: { iceServers: ICE_SERVERS } });
 
 let peer, conn;
-const roomMsg = (t) => ($('roomMsg').textContent = t);
+function trackMediaCall(call) {
+  mediaCalls.add(call);
+  call.on('close', () => mediaCalls.delete(call));
+  return call;
+}
+const roomMsg = (t) => {
+  $('roomMsg').textContent = t;
+  animateChange($('roomMsg'));
+};
 const showCode = (code) => {
   $('code').textContent = code;
   ['code', 'copyCode', 'copyLink'].forEach((id) => ($(id).hidden = !code));
@@ -349,6 +471,7 @@ const showCode = (code) => {
 function leave() {
   peer?.destroy();
   peer = conn = null;
+  mediaCalls.clear();
   stage.classList.remove('paired');
   remote.srcObject = null;
   showCode('');
@@ -356,6 +479,7 @@ function leave() {
 
 function listen() {
   peer.on('call', (call) => {
+    trackMediaCall(call);
     call.answer(stream);
     call.on('stream', showRemote);
   });
@@ -377,7 +501,10 @@ function showRemote(s) {
 function setConn(c) {
   conn = c;
   c.on('open', () => roomMsg('Connected. Either of you can press Take 4 photos.'));
-  c.on('data', (m) => m.type === 'start' && run(Number(m.timer) || 3));
+  c.on('data', (m) => {
+    if (m.type === 'start') run(m.timer);
+    if (m.type === 'retake') run(m.timer, Number(m.index));
+  });
   c.on('close', () => {
     stage.classList.remove('paired');
     roomMsg('Your friend left the room.');
@@ -405,7 +532,7 @@ function join(code) {
   listen();
   peer.on('open', () => {
     setConn(peer.connect(id));
-    peer.call(id, stream).on('stream', showRemote);
+    trackMediaCall(peer.call(id, stream)).on('stream', showRemote);
     roomMsg('Connecting...');
   });
 }

@@ -29,7 +29,7 @@ h1{margin:0 0 10px;font-weight:500;font-size:40px;line-height:1.1;letter-spacing
 
 /* stage */
 .stage{position:relative;aspect-ratio:4/3;overflow:hidden;background:#d9d5cf}
-video{display:block;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+video{display:block;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);transition:filter 180ms var(--ease)}
 #remote{position:absolute;top:0;right:0;width:50%;transform:none;display:none}
 .paired video{width:50%}
 .paired #remote{display:block}
@@ -44,9 +44,12 @@ video{display:block;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)
 .notice{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:16px;padding:32px;background:var(--bg)}
 .notice p{margin:0;max-width:420px;font-size:17px;line-height:1.5}
 
-.status{display:flex;justify-content:space-between;gap:16px;padding:10px 0 18px;font-size:14px;color:var(--muted)}
+.status{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 0 18px;font-size:14px;color:var(--muted)}
 .live{display:flex;align-items:center;gap:8px}
 .dot{width:8px;height:8px;border-radius:50%;background:#d92b1a}
+.camera-switch{min-height:36px}
+.camera-notice{flex-basis:100%;font-size:13px;color:var(--muted)}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* controls */
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:14px 0;border-top:1px solid var(--line)}
@@ -74,10 +77,17 @@ video{display:block;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)
 
 /* strip */
 .meta{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
-.strip{--bg:#111;--fg:#fff;width:200px;padding:14px;background:var(--bg);transition:background 300ms var(--ease);display:flex;flex-direction:column;gap:8px}
-.frame{aspect-ratio:4/3;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px dashed var(--fg);color:var(--fg);opacity:.5;font-size:13px}
+.layout-picker{display:flex;gap:16px}
+.strip{--bg:#111;--fg:#fff;width:200px;padding:14px;background:var(--bg);transition:background 240ms var(--ease),width 180ms var(--ease);display:flex;flex-direction:column;gap:8px}
+.frame{position:relative;aspect-ratio:4/3;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px dashed var(--fg);color:var(--fg);opacity:.5;font-size:13px}
 .frame.full{border:0;opacity:1}
 .frame canvas{display:block;width:100%;height:100%}
+.frame-retake{position:absolute;right:6px;bottom:6px;min-height:32px;padding:0 9px;border:1px solid rgba(255,255,255,.8);border-radius:3px;background:rgba(0,0,0,.68);color:#fff;font-size:12px;opacity:0;transition:opacity 140ms var(--ease),transform 100ms var(--ease)}
+.frame:hover .frame-retake,.frame:focus-within .frame-retake{opacity:1}
+.frame-retake:disabled{opacity:.45}
+.collage.strip{display:grid;width:280px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px}
+.collage .cap{grid-column:1/-1}
+.collage .frame-retake{right:4px;bottom:4px;min-height:28px;padding:0 6px}
 .cap{padding-top:6px;text-align:center;color:var(--fg);font-size:13px;font-weight:500;letter-spacing:.02em;min-height:1.4em;overflow-wrap:anywhere}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label,.colors span{font-size:14px;color:var(--muted)}
@@ -91,19 +101,27 @@ video{display:block;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)
 .foot{padding-top:48px;padding-bottom:40px;font-size:14px;color:var(--muted)}
 
 /* motion */
-@keyframes rise{from{opacity:0;transform:translateY(16px)}}
-@keyframes pop{from{opacity:0;transform:scale(.4)}}
-@keyframes drop{from{opacity:0;transform:translateY(-24px) rotate(-3deg) scale(1.05)}}
-@keyframes pulse{50%{opacity:.35}}
-.bar,.hero h1,.hero p,.booth,.side{animation:rise 700ms var(--ease) backwards}
-.hero p{animation-delay:80ms}.booth{animation-delay:160ms}.side{animation-delay:240ms}
-.count{animation:pop 400ms var(--ease)}
-.stickers img:not([hidden]){animation:pop 350ms var(--ease)}
-.frame.full canvas{animation:drop 500ms var(--ease)}
-.dot{animation:pulse 1.6s ease-in-out infinite}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes pop{from{opacity:0;transform:scale(.88)}}
+@keyframes reveal{from{opacity:.72;transform:translateY(-6px)}}
+@keyframes status-in{from{opacity:.5;transform:translateY(3px)}}
+.bar,.hero h1,.hero p,.booth,.side{animation:rise 420ms var(--ease) backwards}
+.hero p{animation-delay:40ms}.booth{animation-delay:80ms}.side{animation-delay:120ms}
+.count{animation:pop 180ms var(--ease)}
+.stickers img:not([hidden]){animation:pop 180ms var(--ease)}
+.frame.full canvas{animation:reveal 280ms var(--ease)}
+.status .changed,.msg.changed{animation:status-in 160ms var(--ease)}
 .swatch,.ib{transition:transform 150ms var(--ease),border-color 150ms}
-.swatch:hover,.ib:hover{transform:scale(1.12)}
-.tb{transition:border-color 200ms var(--ease),opacity 150ms var(--ease)}
+.swatch:hover,.ib:hover{transform:scale(1.04)}
+.tb{transition:border-color 160ms var(--ease),opacity 140ms var(--ease)}
+
+.loading-skeleton{padding-top:40px;padding-bottom:48px}
+.skeleton-line,.skeleton-stage,.skeleton-strip{background:var(--line);border-radius:3px}
+.skeleton-line{height:30px;width:min(360px,70%);margin-bottom:12px}
+.skeleton-line.short{height:16px;width:min(280px,55%);margin-bottom:32px}
+.skeleton-layout{display:flex;align-items:flex-start;gap:48px}
+.skeleton-stage{width:min(720px,65vw);aspect-ratio:4/3}
+.skeleton-strip{width:200px;height:380px}
 
 @media (max-width:640px){
   .wrap{padding-left:16px;padding-right:16px}
@@ -119,5 +137,13 @@ video{display:block;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)
   .timer .lab{width:auto}
   .tb{flex:none}
   .group.tight .ib{flex:none}
+  .status{justify-content:flex-start}
+  .camera-switch{margin-left:auto}
+  .strip{width:min(100%,280px)}
+  .collage.strip{width:min(100%,320px)}
+  .skeleton-layout{gap:20px;flex-direction:column}
+  .skeleton-stage{width:100%}
+  .skeleton-strip{width:min(100%,280px);height:300px}
 }
+@media (hover:none){.frame-retake{opacity:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

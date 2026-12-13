@@ -34,6 +34,9 @@
     <div class="status">
       <span class="live"><span class="dot"></span><span id="shotText">Ready</span></span>
       <span id="filterText">Filter: Normal</span>
+      <button class="tb camera-switch" id="switchCamera" type="button" disabled>Switch camera</button>
+      <span id="cameraMsg" class="visually-hidden" role="status" aria-live="polite">Front camera</span>
+      <span id="cameraNotice" class="camera-notice" role="status" aria-live="polite" hidden></span>
     </div>
 
     <div class="row"><span class="lab">Filter</span><div class="group" id="filters"></div></div>
@@ -57,6 +60,10 @@
 
   <aside class="side" aria-label="Photo strip">
     <div class="meta"><span>Your strip</span><span id="stripCount">0 of 4</span></div>
+    <div class="layout-picker" id="layout-picker" role="group" aria-label="Photo strip layout">
+      <button class="tb" type="button" data-layout="vertical" aria-pressed="true">Vertical</button>
+      <button class="tb" type="button" data-layout="collage" aria-pressed="false">2×2</button>
+    </div>
     <div class="strip" id="strip">
       <div class="frame"></div><div class="frame"></div><div class="frame"></div><div class="frame"></div>
       <div class="cap" id="cap">LPZ's Booth 2026</div>

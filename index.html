@@ -11,7 +11,17 @@
 </head>
 <body>
 <div id="navbar"></div>
-<div id="page-content"></div>
+<div id="page-content">
+  <div id="loading-skeleton" class="loading-skeleton wrap" hidden aria-hidden="true">
+    <div class="skeleton-line"></div>
+    <div class="skeleton-line short"></div>
+    <div class="skeleton-layout">
+      <div class="skeleton-stage"></div>
+      <div class="skeleton-strip"></div>
+    </div>
+  </div>
+</div>
+<p id="loading-status" class="visually-hidden" role="status" aria-live="polite"></p>
 <div id="footer"></div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>

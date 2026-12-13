@@ -1,24 +1,38 @@
 const loaderScript = document.currentScript;
 
-async function loadFragment(targetId, path) {
+async function loadFragment(path) {
   const response = await fetch(new URL(path, loaderScript.src));
   if (!response.ok) {
     throw new Error(`Failed to load ${path}: ${response.status}`);
   }
-  document.getElementById(targetId).innerHTML = await response.text();
+  return response.text();
 }
 
+const loadingTimer = setTimeout(() => {
+  document.getElementById('loading-skeleton').hidden = false;
+  document.getElementById('loading-status').textContent = 'Loading the photo booth.';
+}, 220);
+
 Promise.all([
-  loadFragment('navbar', '../../components/navbar/navbar.html'),
-  loadFragment('footer', '../../components/footer/footer.html'),
-  loadFragment('page-content', '../../pages/home.html'),
+  loadFragment('../../components/navbar/navbar.html'),
+  loadFragment('../../pages/home.html'),
+  loadFragment('../../components/footer/footer.html'),
 ])
-  .then(() => {
+  .then(([navbar, home, footer]) => {
+    clearTimeout(loadingTimer);
+    document.getElementById('loading-skeleton').hidden = true;
+    document.getElementById('loading-status').textContent = '';
+    document.getElementById('navbar').innerHTML = navbar;
+    document.getElementById('page-content').innerHTML = home;
+    document.getElementById('footer').innerHTML = footer;
     const app = document.createElement('script');
     app.src = new URL('./app.js', loaderScript.src);
     document.body.append(app);
   })
   .catch((error) => {
+    clearTimeout(loadingTimer);
+    document.getElementById('loading-skeleton').hidden = true;
+    document.getElementById('loading-status').textContent = '';
     console.error('Failed to load page components.', error);
     const message = document.createElement('p');
     message.setAttribute('role', 'alert');

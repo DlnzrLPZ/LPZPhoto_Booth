@@ -32,7 +32,7 @@ Plain HTML, CSS and JavaScript. No build step.
 
 ## Status
 
-- Done: camera, countdown, filters, stickers (drag and resize), strip, download, phone layout, dark mode, online mode with PeerJS and a TURN relay
+- Done: camera switching, countdown, filters, stickers (drag and resize), per-photo retakes, vertical and 2×2 strip layouts, download, phone layout, dark mode, online mode with PeerJS and a TURN relay
 - To do: test online mode on school Wi-Fi and phone data
 
 ## Known problem
