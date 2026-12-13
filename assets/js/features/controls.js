@@ -150,6 +150,7 @@ function initializeStickers() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = sticker.raw ? 'ib emo' : 'ib';
+    button.dataset.id = id;
     button.dataset.cat = sticker.cat;
     button.dataset.name = `${sticker.label} ${sticker.cat}`.toLowerCase();
     button.setAttribute('aria-label', sticker.label + ' sticker');
@@ -194,6 +195,15 @@ function initializeStickers() {
   }
   showCategory(STICKER_CATEGORIES[0]);
 
+  // Random size and spot anywhere on the photo, not the sticker's default corner.
+  function scatter(id) {
+    const sticker = getSticker(id);
+    const bounds = stickerLayer.getBoundingClientRect();
+    sticker.w = 0.12 + Math.random() * 0.14;
+    const height = bounds.height ? (sticker.w * bounds.width) / bounds.height : sticker.w;
+    move(id, Math.random() * (1 - sticker.w), Math.random() * (1 - height));
+  }
+
   function clear() {
     for (const id of state.stickers) session.stickerImages[id].hidden = true;
     state.stickers.clear();
@@ -217,11 +227,19 @@ function initializeStickers() {
     },
     surprise() {
       clear();
-      const category = STICKER_CATEGORIES[Math.floor(Math.random() * STICKER_CATEGORIES.length)];
-      showCategory(category);
-      const inCategory = [...host.querySelectorAll(`button[data-cat="${category}"]`)];
-      const start = Math.floor(Math.random() * Math.max(1, inCategory.length - 2));
-      inCategory.slice(start, start + 3).forEach((button) => button.click());
+      const pick = (items) => items[Math.floor(Math.random() * items.length)];
+      const picked = new Set();
+      const total = 3 + Math.floor(Math.random() * 3);
+      while (picked.size < total) {
+        const category = pick(STICKER_CATEGORIES);
+        renderCategory(category);
+        picked.add(pick([...host.querySelectorAll(`button[data-cat="${category}"]`)]));
+      }
+      for (const button of picked) {
+        button.click();
+        scatter(button.dataset.id);
+      }
+      showCategory([...picked].pop().dataset.cat);
     },
   };
 }

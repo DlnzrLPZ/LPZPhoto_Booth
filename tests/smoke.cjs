@@ -45,7 +45,7 @@ const check = (ok, name, detail = '') => {
 
   await page.click('#surprise');
   const pressed = await page.$$eval('#stickerBtns button[aria-pressed="true"]', (items) => items.length);
-  check(pressed >= 1 && pressed <= 3, 'surprise me picks stickers', String(pressed));
+  check(pressed >= 3 && pressed <= 5, 'surprise me picks 3-5 stickers', String(pressed));
   await page.click('#clearStickers');
   check((await page.$$eval('#stickerBtns button[aria-pressed="true"]', (items) => items.length)) === 0, 'clear stickers');
 
