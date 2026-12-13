@@ -8,8 +8,22 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/welcome.css">
 </head>
 <body>
+<div id="welcome" role="status" aria-live="polite">
+  <div class="center">
+    <div class="frame">
+      <p class="eyebrow">Photo Booth</p>
+      <h1>Welcome to<br><b>LPZ's</b> booth</h1>
+      <i></i>
+    </div>
+    <div class="loader">
+      <div class="line"><div id="welcome-fill"></div></div>
+      <div class="meta"><span id="welcome-status">Warming up</span><span id="welcome-percent">0%</span></div>
+    </div>
+  </div>
+</div>
 <div id="navbar"></div>
 <div id="page-content">
   <div id="loading-skeleton" class="loading-skeleton wrap" hidden aria-hidden="true">
@@ -26,5 +40,6 @@
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="assets/js/includes.js"></script>
+<script src="assets/js/welcome.js"></script>
 </body>
 </html>
