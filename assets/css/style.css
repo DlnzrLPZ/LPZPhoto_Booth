@@ -64,6 +64,10 @@ video{display:block;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)
 .quiet{color:var(--muted);font-weight:400}
 .size{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
 .size input{width:120px;height:44px;accent-color:var(--accent)}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:0 14px;border:1px solid var(--edge);border-radius:99px;background:none;color:var(--ink);font-size:14px;transition:background 200ms var(--ease),color 200ms var(--ease)}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+#filters,#stickerBtns{flex-basis:100%}
 .hint{font-size:14px;color:var(--muted)}
 .ib{width:44px;height:44px;padding:9px;border:1px solid var(--edge);border-radius:4px;background:var(--surface)}
 .ib img{display:block;width:100%;height:100%}
@@ -72,7 +76,7 @@ video{display:block;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)
 .fill{background:var(--ink);color:var(--bg)}
 .line{background:var(--surface);color:var(--ink)}
 
-[data-theme="dark"] .ib img{filter:invert(1)}
+[data-theme="dark"] .ib:not(.emo) img{filter:invert(1)}
 .strip{outline:1px solid var(--edge);outline-offset:-1px}
 
 /* strip */
