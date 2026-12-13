@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/images/banner.jpeg" alt="LPZ's Booth Banner" width="100%">
+  <img src="docs/banner.jpeg" alt="LPZ's Booth Banner" width="100%">
 </p>
 
 # LPZ's Booth
@@ -20,21 +20,29 @@ Then open http://localhost:8000.
 
 ## Files
 
-- `index.html`: document shell and shared styles/scripts
-- `pages/`: page markup loaded into the shell, including `welcome.html` and the booth in `home.html`
-- `components/`: reusable navbar and footer fragments
-- `assets/images/`: site images and light/dark brand and favicon PNGs
-- `assets/css/`: shared site styles and welcome-screen styles
-- `assets/js/app.js`: app entry point; initializes the feature modules
-- `assets/js/core/`: shared state, DOM helpers, and device-following theme setup
-- `assets/js/data/`: filter, sticker, and strip-color catalogs
-- `assets/js/vendor/`: small MIT libraries (QR code, GIF encoder), loaded only when used
-- `tests/smoke.cjs`: browser smoke test (`npm i playwright`, `npx playwright install chromium`, `node tests/smoke.cjs`); also runs on every push through `.github/workflows/smoke.yml`
-- `assets/js/features/`: controls, camera, photo-strip, and online-room behavior
-- `assets/js/includes.js`: loads the page and component fragments
-- `assets/js/welcome.js`: welcome-screen animation
+```
+index.html            page shell: styles, preloads, loader
+pages/                welcome.html (intro screen), home.html (the booth)
+components/           navbar.html, footer.html
+assets/
+  css/                base, chrome (navbar, footer, skeleton), booth (camera stage, room),
+                      controls, strip, motion, responsive (keep last), welcome
+  images/brand/       light and dark icon and favicon PNGs
+  js/
+    app.js            booth entry point, loads online mode on demand
+    includes.js       loads the pages and components, then starts app.js
+    welcome.js        intro screen animation
+    core/             shared state and helpers, theme setup
+    data/             filters.js, stickers.js, strip.js (all the catalog data)
+    features/         camera, controls, photos (strip, download, GIF), cheer, online
+    vendor/           small MIT libraries (QR code, GIF encoder), loaded when first used
+docs/banner.jpeg      README banner
+tests/smoke.cjs       browser smoke test, also run by .github/workflows/smoke.yml
+```
 
-Plain HTML, CSS and JavaScript. No build step.
+Plain HTML, CSS and JavaScript. No build step. The CSS files are loaded in the order listed in `index.html`, so keep `responsive.css` last.
+
+Run the smoke test with `npm i playwright`, `npx playwright install chromium`, then `node tests/smoke.cjs`.
 
 ## Status
 

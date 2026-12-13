@@ -27,9 +27,9 @@ const welcomeLoaded = loadFragment('../../pages/welcome.html').then((welcome) =>
 
 Promise.all([
   welcomeLoaded,
-  loadFragment('../../components/navbar/navbar.html'),
+  loadFragment('../../components/navbar.html'),
   loadFragment('../../pages/home.html'),
-  loadFragment('../../components/footer/footer.html'),
+  loadFragment('../../components/footer.html'),
 ])
   .then(([, navbar, home, footer]) => {
     clearTimeout(loadingTimer);

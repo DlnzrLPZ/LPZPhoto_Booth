@@ -57,7 +57,7 @@ const check = (ok, name, detail = '') => {
   const qr = await page.evaluate(async () => {
     await new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'assets/js/vendor/qrcode.js';
+      script.src = 'assets/js/vendor/qrcode.min.js';
       script.onload = resolve;
       script.onerror = reject;
       document.head.append(script);

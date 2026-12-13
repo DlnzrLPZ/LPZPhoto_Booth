@@ -1,4 +1,5 @@
-import { FILTERS, getSticker } from '../data/catalog.js';
+import { FILTERS } from '../data/filters.js';
+import { getSticker } from '../data/stickers.js';
 import { $, animateChange, session, state, stampText } from '../core/state.js';
 
 const video = $('video');

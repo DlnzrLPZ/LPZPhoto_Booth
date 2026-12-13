@@ -1,4 +1,6 @@
-import { FILTERS, getSticker, getStickersInCategory, STICKER_CATEGORIES, STRIP_COLORS, inkFor } from '../data/catalog.js';
+import { FILTERS } from '../data/filters.js';
+import { getSticker, getStickersInCategory, STICKER_CATEGORIES } from '../data/stickers.js';
+import { STRIP_COLORS, inkFor } from '../data/strip.js';
 import { $, animateChange, press, session, state, stampText } from '../core/state.js';
 import { setPhotoCount } from './photos.js';
 
@@ -282,7 +284,7 @@ function initializeAppearanceControls() {
   const showTheme = () => {
     const theme = root.dataset.theme === 'dark' ? 'dark' : 'light';
     $('theme').textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
-    $('favicon').href = `assets/images/favicon-${theme}.png`;
+    $('favicon').href = `assets/images/brand/favicon-${theme}.png`;
   };
   window.addEventListener('themechange', showTheme);
   $('theme').onclick = () => {

@@ -127,7 +127,7 @@ let qrLoaded;
 const loadQr = () =>
   (qrLoaded ||= new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = 'assets/js/vendor/qrcode.js';
+    script.src = 'assets/js/vendor/qrcode.min.js';
     script.onload = resolve;
     script.onerror = () => ((qrLoaded = null), reject(new Error('QR failed to load')));
     document.head.append(script);

@@ -1,0 +1,23 @@
+/* Animations and transitions (all switched off for reduced motion) */
+/* motion */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes pop{from{opacity:0;transform:scale(.88)}}
+@keyframes reveal{from{opacity:.72;transform:translateY(-6px)}}
+@keyframes status-in{from{opacity:.5;transform:translateY(3px)}}
+.bar,.hero h1,.hero p,.booth,.side{animation:rise 420ms var(--ease) backwards}
+.hero p{animation-delay:40ms}.booth{animation-delay:80ms}.side{animation-delay:120ms}
+.count{animation:pop 180ms var(--ease)}
+.stickers img:not([hidden]){animation:pop 180ms var(--ease)}
+.frame.full canvas{animation:reveal 280ms var(--ease)}
+.status .changed,.msg.changed{animation:status-in 160ms var(--ease)}
+.swatch,.ib{transition:transform 150ms var(--ease),border-color 150ms}
+.swatch:hover,.ib:hover{transform:scale(1.04)}
+.tb{transition:border-color 160ms var(--ease),opacity 140ms var(--ease)}
+
+[data-theme-transitioning] *,
+[data-theme-transitioning] *::before,
+[data-theme-transitioning] *::after{
+  transition:background-color 520ms cubic-bezier(.22,1,.36,1),color 420ms cubic-bezier(.22,1,.36,1),border-color 480ms cubic-bezier(.22,1,.36,1),box-shadow 480ms cubic-bezier(.22,1,.36,1),filter 420ms cubic-bezier(.22,1,.36,1)
+}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

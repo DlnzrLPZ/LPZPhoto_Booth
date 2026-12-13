@@ -1,0 +1,31 @@
+/* Phone layout and touch overrides. Keep this file last. */
+@media (max-width:640px){
+  .wrap{padding-left:16px;padding-right:16px}
+  .hero{padding-top:20px;padding-bottom:20px}
+  h1{font-size:30px}
+  .count{font-size:96px}
+  .layout{gap:32px}
+  .side{max-width:none}
+  .booth{max-width:none}
+  .swatches{gap:8px}
+  .swatch{width:44px;height:44px}
+  .row{gap:4px 16px}
+  .lab{width:100%}
+  .cats{gap:8px}
+  .chip{min-height:44px}
+  #filters{gap:0 16px;flex-wrap:nowrap;overflow-x:auto;max-width:100%}
+  .timer .lab{width:auto}
+  .tb{flex:none}
+  .group.tight .ib{flex:none}
+  .status{justify-content:flex-start}
+  .camera-switch{margin-left:auto}
+  .strip{width:min(100%,280px)}
+  .collage.strip{width:min(100%,320px)}
+  .skeleton-layout{gap:20px;flex-direction:column}
+  .skeleton-stage{width:100%}
+  .skeleton-strip{width:min(100%,280px);height:300px}
+}
+@media (hover:none){
+  .frame-retake{opacity:1;min-height:44px;padding:0 12px}
+  .collage .frame-retake{min-height:44px;padding:0 10px}
+}

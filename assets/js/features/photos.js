@@ -1,4 +1,4 @@
-import { inkFor, PHOTO_COUNTS } from '../data/catalog.js';
+import { inkFor, PHOTO_COUNTS } from '../data/strip.js';
 import { $, animateChange, session, setShotText, sleep, state } from '../core/state.js';
 import { capture } from './camera.js';
 

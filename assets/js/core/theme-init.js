@@ -13,7 +13,7 @@ function setTheme(theme, animate = false) {
   }
 
   root.dataset.theme = theme;
-  favicon.href = `assets/images/favicon-${theme}.png`;
+  favicon.href = `assets/images/brand/favicon-${theme}.png`;
   window.dispatchEvent(new Event('themechange'));
 }
 
