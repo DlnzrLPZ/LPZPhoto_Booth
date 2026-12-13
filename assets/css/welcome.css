@@ -1,0 +1,19 @@
+/* Welcome screen: uses the site's theme variables from style.css */
+#welcome{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:2rem;background:var(--bg);color:var(--ink);transition:opacity .9s var(--ease)}
+#welcome.hide{opacity:0;pointer-events:none}
+#welcome .center{text-align:center;width:min(360px,100%)}
+#welcome .frame{position:relative;padding:2.5rem 1.5rem;margin-bottom:3rem;animation:welcome-rise 1s ease both}
+#welcome .frame::before,#welcome .frame::after,#welcome .frame>i::before,#welcome .frame>i::after{content:"";position:absolute;width:14px;height:14px;border:1px solid var(--ink)}
+#welcome .frame::before{top:0;left:0;border-right:0;border-bottom:0}
+#welcome .frame::after{top:0;right:0;border-left:0;border-bottom:0}
+#welcome .frame>i::before{bottom:0;left:0;border-right:0;border-top:0}
+#welcome .frame>i::after{bottom:0;right:0;border-left:0;border-top:0}
+#welcome .eyebrow{margin:0 0 1rem;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+#welcome h1{margin:0;font-weight:300;font-size:clamp(2rem,8vw,2.8rem);letter-spacing:-.02em;line-height:1.1}
+#welcome h1 b{font-weight:600}
+#welcome .loader{animation:welcome-rise 1s .3s ease both}
+#welcome .line{height:1px;background:var(--line);position:relative;overflow:hidden}
+#welcome .line>div{position:absolute;inset:0 auto 0 0;width:0;background:var(--ink)}
+#welcome .meta{display:flex;justify-content:space-between;margin-top:.9rem;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums}
+@keyframes welcome-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#welcome .frame,#welcome .loader{animation:none}#welcome{transition:opacity .2s}}
