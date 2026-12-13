@@ -28,10 +28,9 @@ Plain HTML, CSS and JavaScript. No build step.
 
 ## Status
 
-- Done: camera, countdown, filters, stickers, strip, download, phone layout
-- In review: online mode with PeerJS
-- To do: dark mode, drag and resize stickers, test on school Wi-Fi and phone data
+- Done: camera, countdown, filters, stickers (drag and resize), strip, download, phone layout, dark mode, online mode with PeerJS and a TURN relay
+- To do: test online mode on school Wi-Fi and phone data
 
 ## Known problem
 
-Online mode connects the two browsers directly. Some school Wi-Fi and phone data block that. A fix needs a TURN server, and free ones are limited.
+Online mode connects the two browsers directly. Some school Wi-Fi and phone data block that, so it falls back to a free TURN relay (ExpressTURN, set at the top of the online section in `assets/js/app.js`). The relay login is public in the page source. If someone abuses it, make a new password in the ExpressTURN dashboard and update the file.
