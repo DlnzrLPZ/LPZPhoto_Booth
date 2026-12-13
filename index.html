@@ -10,100 +10,11 @@
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-<header class="wrap bar">
-  <span class="brand">LPZ's Booth</span>
-  <nav class="nav">
-    <div class="nav" id="modes">
-      <button class="tb" type="button" data-mode="solo" aria-pressed="true">Solo</button>
-      <button class="tb" type="button" data-mode="online" aria-pressed="false">Online</button>
-    </div>
-    <button class="tb quiet" id="theme" type="button">Dark mode</button>
-  </nav>
-</header>
-
-<section class="wrap hero">
-  <h1>Four photos, one strip.</h1>
-  <p>Open your camera, pick a filter, and download the result. Free, no account.</p>
-</section>
-
-<main class="wrap layout">
-  <section class="booth" aria-label="Booth">
-    <div class="room" id="room" hidden>
-      <div class="row">
-        <span class="lab">Room</span>
-        <button class="btn fill" id="make" type="button">Make a room</button>
-        <span class="code" id="code" hidden></span>
-        <button class="btn line" id="copyCode" type="button" hidden>Copy code</button>
-        <button class="btn line" id="copyLink" type="button" hidden>Copy link</button>
-      </div>
-      <div class="row">
-        <label class="lab" for="join">Join</label>
-        <input id="join" type="text" placeholder="R4T9PB" maxlength="6" autocomplete="off" autocapitalize="characters">
-        <button class="btn line" id="joinBtn" type="button">Join room</button>
-      </div>
-      <p class="msg" id="roomMsg" role="status">Make a room and send the code to a friend, or type the code they sent you.</p>
-    </div>
-    <div class="stage" id="stage">
-      <video id="video" autoplay playsinline muted></video>
-      <video id="remote" autoplay playsinline muted></video>
-      <div class="stickers" id="stickers"></div>
-      <div class="count" id="count" hidden aria-live="assertive"></div>
-      <div class="flash" id="flash"></div>
-      <div class="notice" id="notice" hidden>
-        <p id="noticeText"></p>
-        <button class="btn line" id="retry" type="button">Try again</button>
-      </div>
-    </div>
-    <div class="status">
-      <span class="live"><span class="dot"></span><span id="shotText">Ready</span></span>
-      <span id="filterText">Filter: Normal</span>
-    </div>
-
-    <div class="row"><span class="lab">Filter</span><div class="group" id="filters"></div></div>
-    <div class="row">
-      <span class="lab">Stickers</span>
-      <div class="group tight" id="stickerBtns"></div>
-      <div class="size"><label for="size">Size</label><input id="size" type="range" min="8" max="50" value="30" disabled></div>
-      <span class="hint">Drag a sticker on the photo to move it.</span>
-    </div>
-    <div class="row between">
-      <div class="timer">
-        <span class="lab">Timer</span>
-        <div class="group" id="timers">
-          <button class="tb" type="button" data-timer="3" aria-pressed="true">3s</button>
-          <button class="tb" type="button" data-timer="5" aria-pressed="false">5s</button>
-        </div>
-      </div>
-      <button class="btn fill" id="take" type="button" disabled>Take 4 photos</button>
-    </div>
-  </section>
-
-  <aside class="side" aria-label="Photo strip">
-    <div class="meta"><span>Your strip</span><span id="stripCount">0 of 4</span></div>
-    <div class="strip" id="strip">
-      <div class="frame"></div><div class="frame"></div><div class="frame"></div><div class="frame"></div>
-      <div class="cap" id="cap">LPZ's Booth 2026</div>
-    </div>
-
-    <div class="field">
-      <label for="caption">Caption</label>
-      <input id="caption" type="text" value="LPZ's Booth 2026" maxlength="40">
-    </div>
-    <div class="colors">
-      <span>Strip color</span>
-      <div class="swatches" id="swatches"></div>
-      <input id="custom" type="color" value="#111111" aria-label="Custom strip color">
-    </div>
-    <div class="actions">
-      <button class="btn line" id="download" type="button" disabled>Download strip</button>
-      <button class="tb muted" id="reset" type="button" disabled>Retake all</button>
-    </div>
-  </aside>
-</main>
-
-<footer class="wrap foot">Photos stay in your browser. Nothing is uploaded. In online mode, video goes directly between you and your friend.</footer>
+<div id="navbar"></div>
+<div id="page-content"></div>
+<div id="footer"></div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/includes.js"></script>
 </body>
 </html>

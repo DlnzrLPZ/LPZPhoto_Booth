@@ -20,8 +20,12 @@ Then open http://localhost:8000.
 
 ## Files
 
-- `index.html`: page structure
+- `index.html`: shared document shell
+- `pages/home.html`: home page content
+- `components/navbar/navbar.html`: site navbar
+- `components/footer/footer.html`: site footer
 - `assets/css/style.css`: layout and theme
+- `assets/js/includes.js`: loads the page content, navbar, and footer
 - `assets/js/app.js`: camera, filters, stickers, strip, download
 
 Plain HTML, CSS and JavaScript. No build step.
