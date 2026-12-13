@@ -26,7 +26,7 @@ Then open http://localhost:8000.
 - `assets/images/`: site images and light/dark brand and favicon PNGs
 - `assets/css/`: shared site styles and welcome-screen styles
 - `assets/js/app.js`: app entry point; initializes the feature modules
-- `assets/js/core/`: shared state and DOM helpers
+- `assets/js/core/`: shared state, DOM helpers, and device-following theme setup
 - `assets/js/data/`: filter, sticker, and strip-color catalogs
 - `assets/js/features/`: controls, camera, photo-strip, and online-room behavior
 - `assets/js/includes.js`: loads the page and component fragments

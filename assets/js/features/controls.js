@@ -211,10 +211,10 @@ function initializeAppearanceControls() {
     $('theme').textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
     $('favicon').href = `assets/images/favicon-${theme}.png`;
   };
+  window.addEventListener('themechange', showTheme);
   $('theme').onclick = () => {
     root.dataset.themeTransitioning = 'true';
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('theme', root.dataset.theme); } catch {}
     showTheme();
     clearTimeout(themeTransitionTimeout);
     themeTransitionTimeout = setTimeout(() => {
