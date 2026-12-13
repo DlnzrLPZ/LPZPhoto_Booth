@@ -6,6 +6,14 @@ const FILTERS = {
   cool: ['Cool', 'hue-rotate(40deg) saturate(0.9)'],
   vivid: ['Vivid', 'saturate(1.9) contrast(1.1)'],
   fade: ['Fade', 'contrast(0.8) brightness(1.15) saturate(0.7)'],
+  noir: ['Noir', 'grayscale(1) contrast(1.6) brightness(0.85)'],
+  retro: ['Retro', 'sepia(0.5) hue-rotate(-20deg) saturate(1.6) contrast(0.9)'],
+  dream: ['Dream', 'brightness(1.1) contrast(0.9) saturate(1.3) blur(0.6px)'],
+  pop: ['Pop', 'saturate(2.6) contrast(1.2)'],
+  mint: ['Mint', 'hue-rotate(110deg) saturate(1.2) brightness(1.05)'],
+  rose: ['Rose', 'sepia(0.35) hue-rotate(300deg) saturate(1.6)'],
+  night: ['Night', 'brightness(0.8) contrast(1.2) hue-rotate(190deg) saturate(1.3)'],
+  invert: ['Invert', 'invert(1) hue-rotate(180deg)'],
 };
 
 // x, y, w are fractions of the photo width/height; stickers are square.
@@ -19,17 +27,29 @@ const STICKERS = {
   crown: { label: 'Crown', x: 0.38, y: 0.06, w: 0.24, src: svg('<path d="M4 18h16M4 18L3 8l5 4 4-7 4 7 5-4-1 10"/>') },
   heart: { label: 'Heart', x: 0.08, y: 0.1, w: 0.14, src: svg('<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>') },
   star: { label: 'Star', x: 0.78, y: 0.1, w: 0.14, src: svg('<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>') },
+  bow: { label: 'Bow', x: 0.4, y: 0.04, w: 0.2, src: svg('<path d="M12 12L4 7v10zM12 12l8-5v10z"/><circle cx="12" cy="12" r="1.8" fill="#111"/>') },
+  halo: { label: 'Halo', x: 0.36, y: 0.02, w: 0.28, src: svg('<ellipse cx="12" cy="12" rx="8" ry="3" fill="none" stroke="#f5c518" stroke-width="2.4"/>') },
+  cat: { label: 'Cat ears', x: 0.3, y: 0.02, w: 0.4, src: svg('<path d="M4 15V4l5 4h6l5-4v11" fill="#111"/><path d="M6 12V8l2 1.6M18 12V8l-2 1.6"/>') },
+  mustache: { label: 'Mustache', x: 0.38, y: 0.62, w: 0.24, src: svg('<path d="M12 11c-2-2-6-2-8 0 2 4 6 3 8 1 2 2 6 3 8-1-2-2-6-2-8 0z" fill="#111"/>') },
+  flower: { label: 'Flower', x: 0.08, y: 0.6, w: 0.16, src: svg('<circle cx="12" cy="6" r="3.2"/><circle cx="18" cy="11" r="3.2"/><circle cx="16" cy="18" r="3.2"/><circle cx="8" cy="18" r="3.2"/><circle cx="6" cy="11" r="3.2"/><circle cx="12" cy="12" r="2.6" fill="#f5c518"/>') },
+  bolt: { label: 'Lightning', x: 0.1, y: 0.35, w: 0.12, src: svg('<path d="M13 2L5 14h6l-1 8 8-12h-6z" fill="#f5c518"/>') },
+  cloud: { label: 'Cloud', x: 0.62, y: 0.3, w: 0.2, src: svg('<path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5 4.8 4.8 0 0 1 17 18z"/>') },
+  smile: { label: 'Smile', x: 0.4, y: 0.7, w: 0.14, src: svg('<circle cx="12" cy="12" r="9" fill="#f5c518"/><path d="M8 14c1 2 7 2 8 0M9 9.5v.5M15 9.5v.5"/>') },
   sparkle: { label: 'Sparkle', x: 0.76, y: 0.6, w: 0.14, src: svg('<path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>') },
 };
 
-const STRIP_COLORS = { black: ['#111111', '#ffffff'], white: ['#ffffff', '#111111'], gray: ['#bdbdbd', '#111111'] };
+const STRIP_COLORS = ['#111111', '#ffffff', '#bdbdbd', '#f7c6d9', '#bfe3f5', '#d6efc7', '#fff1b8', '#e3d0f7'];
+const inkFor = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return r * 0.299 + g * 0.587 + b * 0.114 > 150 ? '#111111' : '#ffffff';
+};
 const SHOTS = 4;
 
 const $ = (id) => document.getElementById(id);
 const video = $('video'), remote = $('remote'), stage = $('stage'), count = $('count'), flash = $('flash');
 let stream;
 const takeBtn = $('take'), downloadBtn = $('download'), resetBtn = $('reset');
-const state = { filter: 'normal', stickers: new Set(), timer: 3, color: 'black', shots: [], busy: false };
+const state = { filter: 'normal', stickers: new Set(), timer: 3, color: '#111111', shots: [], busy: false };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function press(group, btn) {
@@ -133,13 +153,30 @@ $('timers').onclick = (e) => {
   state.timer = Number(b.dataset.timer);
   press($('timers'), b);
 };
-$('colors').onclick = (e) => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  state.color = b.dataset.color;
-  $('strip').dataset.color = state.color;
-  press($('colors'), b);
+function setColor(hex) {
+  state.color = hex;
+  $('strip').style.setProperty('--bg', hex);
+  $('strip').style.setProperty('--fg', inkFor(hex));
+}
+for (const hex of STRIP_COLORS) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'swatch';
+  b.style.setProperty('--c', hex);
+  b.setAttribute('aria-label', 'Strip color ' + hex);
+  b.setAttribute('aria-pressed', hex === state.color);
+  b.onclick = () => {
+    setColor(hex);
+    press($('swatches'), b);
+    $('custom').value = hex;
+  };
+  $('swatches').append(b);
+}
+$('custom').oninput = (e) => {
+  setColor(e.target.value);
+  press($('swatches'), null);
 };
+setColor(state.color);
 $('caption').oninput = (e) => ($('cap').textContent = e.target.value);
 
 // theme: the inline script in index.html sets data-theme before first paint
@@ -262,7 +299,7 @@ downloadBtn.onclick = () => {
   c.width = W;
   c.height = H;
   const ctx = c.getContext('2d');
-  const [bg, fg] = STRIP_COLORS[state.color];
+  const bg = state.color, fg = inkFor(bg);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
   state.shots.forEach((shot, i) => ctx.drawImage(shot, P, P + i * (fh + gap), fw, fh));

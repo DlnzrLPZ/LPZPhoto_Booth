@@ -80,7 +80,7 @@
 
   <aside class="side" aria-label="Photo strip">
     <div class="meta"><span>Your strip</span><span id="stripCount">0 of 4</span></div>
-    <div class="strip" id="strip" data-color="black">
+    <div class="strip" id="strip">
       <div class="frame"></div><div class="frame"></div><div class="frame"></div><div class="frame"></div>
       <div class="cap" id="cap">LPZ's Booth 2026</div>
     </div>
@@ -89,11 +89,10 @@
       <label for="caption">Caption</label>
       <input id="caption" type="text" value="LPZ's Booth 2026" maxlength="40">
     </div>
-    <div class="colors" id="colors">
+    <div class="colors">
       <span>Strip color</span>
-      <button type="button" class="swatch" data-color="black" aria-label="Black strip" aria-pressed="true" style="--c:#111"></button>
-      <button type="button" class="swatch" data-color="white" aria-label="White strip" aria-pressed="false" style="--c:#fff"></button>
-      <button type="button" class="swatch" data-color="gray" aria-label="Gray strip" aria-pressed="false" style="--c:#bdbdbd"></button>
+      <div class="swatches" id="swatches"></div>
+      <input id="custom" type="color" value="#111111" aria-label="Custom strip color">
     </div>
     <div class="actions">
       <button class="btn line" id="download" type="button" disabled>Download strip</button>
