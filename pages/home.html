@@ -1,5 +1,5 @@
 <section class="wrap hero">
-  <h1>Four photos, one strip.</h1>
+  <h1>Pick a look. Take the shots.</h1>
   <p>Open your camera, pick a filter, and download the result. Free, no account.</p>
 </section>
 
@@ -80,20 +80,26 @@
 
   <aside class="side" aria-label="Photo strip">
     <div class="meta"><span>Your strip</span><span id="stripCount">0 of 4</span></div>
-    <div class="layout-picker" id="layout-picker" role="group" aria-label="Photo strip layout">
+    <div class="pick"><span>Layout</span>
+      <div class="layout-picker" id="layout-picker" role="group" aria-label="Photo strip layout">
       <button class="tb" type="button" data-layout="vertical" aria-pressed="true">Vertical</button>
       <button class="tb" type="button" data-layout="collage" aria-pressed="false">Grid</button>
       <button class="tb" type="button" data-layout="horizontal" aria-pressed="false">Horizontal</button>
     </div>
-    <div class="layout-picker" id="count-picker" role="group" aria-label="Photos per strip">
-      <button class="tb" type="button" data-count="3" aria-pressed="false">3 photos</button>
-      <button class="tb" type="button" data-count="4" aria-pressed="true">4 photos</button>
-      <button class="tb" type="button" data-count="6" aria-pressed="false">6 photos</button>
     </div>
-    <div class="layout-picker" id="frame-picker" role="group" aria-label="Photo strip frame">
+    <div class="pick"><span>Photos</span>
+      <div class="layout-picker" id="count-picker" role="group" aria-label="Photos per strip">
+      <button class="tb" type="button" data-count="3" aria-label="3 photos" aria-pressed="false">3</button>
+      <button class="tb" type="button" data-count="4" aria-label="4 photos" aria-pressed="true">4</button>
+      <button class="tb" type="button" data-count="6" aria-label="6 photos" aria-pressed="false">6</button>
+    </div>
+    </div>
+    <div class="pick"><span>Frame</span>
+      <div class="layout-picker" id="frame-picker" role="group" aria-label="Photo strip frame">
       <button class="tb" type="button" data-frame="plain" aria-pressed="true">Plain</button>
       <button class="tb" type="button" data-frame="film" aria-pressed="false">Film</button>
       <button class="tb" type="button" data-frame="round" aria-pressed="false">Rounded</button>
+    </div>
     </div>
     <div class="strip" id="strip">
       <div class="cap" id="cap">LPZ's Booth 2026</div>
