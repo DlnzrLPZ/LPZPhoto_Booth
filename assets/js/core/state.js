@@ -6,6 +6,7 @@ export const state = {
   timer: 3,
   color: '#111111',
   layout: 'vertical',
+  count: 4,
   frame: 'plain',
   effects: new Set(),
   shots: [],

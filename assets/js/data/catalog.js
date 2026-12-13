@@ -162,7 +162,7 @@ export function getSticker(id) {
 }
 
 export const STRIP_COLORS = ['#111111', '#ffffff', '#bdbdbd', '#f7c6d9', '#bfe3f5', '#d6efc7', '#fff1b8', '#e3d0f7', '#f4ecdc', '#7a1f2e', '#1f2a44', '#c8d5b9', '#e8b4a0', '#ff6fae'];
-export const SHOTS = 4;
+export const PHOTO_COUNTS = [3, 4, 6];
 
 export function inkFor(hex) {
   const [red, green, blue] = [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));

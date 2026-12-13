@@ -1,0 +1,105 @@
+// Smoke test: node tests/smoke.cjs  (needs `npm i playwright` and `npx playwright install chromium`)
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const root = path.join(__dirname, '..');
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpeg': 'image/jpeg' };
+const server = http.createServer((req, res) => {
+  const file = path.join(root, decodeURIComponent(req.url.split('?')[0]).replace(/\/$/, '/index.html'));
+  if (!file.startsWith(root) || !fs.existsSync(file)) return res.writeHead(404).end();
+  res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' }).end(fs.readFileSync(file));
+});
+
+const failures = [];
+const check = (ok, name, detail = '') => {
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ' - ' + detail : ''}`);
+  if (!ok) failures.push(name);
+};
+
+(async () => {
+  await new Promise((resolve) => server.listen(0, resolve));
+  const url = `http://localhost:${server.address().port}/`;
+  const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+  const context = await browser.newContext({ permissions: ['camera'], viewport: { width: 1280, height: 1100 }, acceptDownloads: true });
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.route(/googleapis|gstatic/, (route) => route.abort());
+
+  await page.goto(url);
+  await page.waitForSelector('#take');
+  await page.waitForFunction(() => !document.getElementById('take').disabled, null, { timeout: 15000 });
+
+  const filterTabs = await page.$$eval('#filterCats .chip', (items) => items.length);
+  const stickerTabs = await page.$$eval('#stickerCats .chip', (items) => items.length);
+  check(filterTabs >= 13 && stickerTabs >= 16, 'category tabs', `${filterTabs} filter, ${stickerTabs} sticker`);
+
+  await page.fill('#search', 'grunge');
+  const message = await page.textContent('#searchMsg');
+  check(/^[1-9]\d* filters/.test(message), 'search finds filters', message);
+  await page.fill('#search', '');
+  check((await page.textContent('#searchMsg')) === '', 'search clears');
+
+  await page.click('#surprise');
+  const pressed = await page.$$eval('#stickerBtns button[aria-pressed="true"]', (items) => items.length);
+  check(pressed >= 1 && pressed <= 3, 'surprise me picks stickers', String(pressed));
+  await page.click('#clearStickers');
+  check((await page.$$eval('#stickerBtns button[aria-pressed="true"]', (items) => items.length)) === 0, 'clear stickers');
+
+  await page.click('#modes [data-mode="online"]');
+  await page.click('#cheers .ib >> nth=0');
+  check((await page.$$('#stage .cheer')).length === 1, 'cheer emoji floats');
+  await page.click('#modes [data-mode="solo"]');
+
+  const qr = await page.evaluate(async () => {
+    await new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'assets/js/vendor/qrcode.js';
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.append(script);
+    });
+    const code = window.qrcode(0, 'M');
+    code.addData('https://example.com/?room=ABC234');
+    code.make();
+    return code.createSvgTag({ cellSize: 4 });
+  });
+  check(qr.startsWith('<svg'), 'qr code renders');
+
+  async function takeAndCheck(count, layout) {
+    await page.click(`#count-picker [data-count="${count}"]`);
+    await page.click(`#layout-picker [data-layout="${layout}"]`);
+    await page.click('#take');
+    await page.waitForFunction((n) => document.querySelectorAll('.frame.full').length === n, count, { timeout: 60000 });
+    check((await page.$$('.frame')).length === count, `${count} photos, ${layout} layout`);
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('#download')]);
+    const file = await download.path();
+    const png = fs.readFileSync(file);
+    check(png.subarray(1, 4).toString() === 'PNG', `${layout} png downloads`, `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`);
+    return png;
+  }
+
+  await takeAndCheck(3, 'vertical');
+  await page.click('#effects [data-fx="grain"]');
+  await page.click('#frame-picker [data-frame="film"]');
+  await takeAndCheck(4, 'horizontal');
+  await takeAndCheck(6, 'collage');
+
+  const [gif] = await Promise.all([page.waitForEvent('download'), page.click('#gif')]);
+  check(fs.readFileSync(await gif.path()).subarray(0, 6).toString() === 'GIF89a', 'gif downloads');
+
+  check(errors.length === 0, 'no page errors', errors.join('; '));
+  await browser.close();
+  server.close();
+  if (failures.length) {
+    console.log(`\n${failures.length} failed`);
+    process.exit(1);
+  }
+  console.log('\nall passed');
+})().catch((error) => {
+  console.error('FAIL', error.message);
+  process.exit(1);
+});

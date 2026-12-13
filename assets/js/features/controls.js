@@ -1,9 +1,11 @@
 import { FILTERS, getSticker, getStickersInCategory, STICKER_CATEGORIES, STRIP_COLORS, inkFor } from '../data/catalog.js';
 import { $, animateChange, press, session, state, stampText } from '../core/state.js';
+import { setPhotoCount } from './photos.js';
 
 function createCategoryTabs(box, host) {
   const categories = [...new Set([...host.children].map((button) => button.dataset.cat))];
   const show = (category) => {
+    host.dataset.active = category;
     host.querySelectorAll('[data-cat]').forEach((button) => (button.hidden = button.dataset.cat !== category));
     press(box, box.querySelector(`[data-c="${category}"]`));
   };
@@ -18,18 +20,22 @@ function createCategoryTabs(box, host) {
     box.append(button);
   }
   show(categories[0]);
+  return show;
 }
 
 function initializeFilters() {
   const video = $('video');
   const remote = $('remote');
   const filters = $('filters');
+  const buttons = [];
 
   for (const [id, [name, effect, category]] of Object.entries(FILTERS)) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'tb';
     button.dataset.cat = category;
+    button.dataset.name = `${name} ${category}`.toLowerCase();
+    buttons.push(button);
     button.textContent = name;
     button.setAttribute('aria-pressed', id === state.filter);
     button.onclick = () => {
@@ -42,7 +48,21 @@ function initializeFilters() {
     };
     filters.append(button);
   }
-  createCategoryTabs($('filterCats'), filters);
+  const show = createCategoryTabs($('filterCats'), filters);
+  return {
+    search(query) {
+      if (!query) return show(filters.dataset.active), 0;
+      press($('filterCats'), null);
+      let found = 0;
+      for (const button of buttons) found += (button.hidden = !button.dataset.name.includes(query)) ? 0 : 1;
+      return found;
+    },
+    surprise() {
+      const button = buttons[Math.floor(Math.random() * buttons.length)];
+      button.click();
+      show(button.dataset.cat);
+    },
+  };
 }
 
 function initializeStickers() {
@@ -129,6 +149,7 @@ function initializeStickers() {
     button.type = 'button';
     button.className = sticker.raw ? 'ib emo' : 'ib';
     button.dataset.cat = sticker.cat;
+    button.dataset.name = `${sticker.label} ${sticker.cat}`.toLowerCase();
     button.setAttribute('aria-label', sticker.label + ' sticker');
     button.setAttribute('aria-pressed', 'false');
     button.innerHTML = `<img src="${sticker.src}" alt="">`;
@@ -144,13 +165,17 @@ function initializeStickers() {
     return button;
   }
 
-  function showCategory(category) {
-    if (!renderedCategories.has(category)) {
-      for (const [id, sticker] of getStickersInCategory(category)) {
-        host.append(createStickerButton(id, sticker));
-      }
-      renderedCategories.add(category);
+  function renderCategory(category) {
+    if (renderedCategories.has(category)) return;
+    for (const [id, sticker] of getStickersInCategory(category)) {
+      host.append(createStickerButton(id, sticker));
     }
+    renderedCategories.add(category);
+  }
+
+  function showCategory(category) {
+    renderCategory(category);
+    host.dataset.active = category;
     host.querySelectorAll('button[data-cat]').forEach((button) => (button.hidden = button.dataset.cat !== category));
     press(categoryBox, categoryButtons.get(category));
   }
@@ -166,6 +191,54 @@ function initializeStickers() {
     categoryButtons.set(category, button);
   }
   showCategory(STICKER_CATEGORIES[0]);
+
+  function clear() {
+    for (const id of state.stickers) session.stickerImages[id].hidden = true;
+    state.stickers.clear();
+    host.querySelectorAll('button[aria-pressed="true"]').forEach((button) => button.setAttribute('aria-pressed', 'false'));
+    select(null);
+  }
+
+  return {
+    clear,
+    search(query) {
+      if (!query) return showCategory(host.dataset.active), 0;
+      STICKER_CATEGORIES.forEach(renderCategory);
+      press(categoryBox, null);
+      let found = 0;
+      host.querySelectorAll('button[data-cat]').forEach((button) => {
+        const match = button.dataset.name.includes(query);
+        button.hidden = !match;
+        found += match ? 1 : 0;
+      });
+      return found;
+    },
+    surprise() {
+      clear();
+      const category = STICKER_CATEGORIES[Math.floor(Math.random() * STICKER_CATEGORIES.length)];
+      showCategory(category);
+      const inCategory = [...host.querySelectorAll(`button[data-cat="${category}"]`)];
+      const start = Math.floor(Math.random() * Math.max(1, inCategory.length - 2));
+      inCategory.slice(start, start + 3).forEach((button) => button.click());
+    },
+  };
+}
+
+function initializeQuickTools(filters, stickers) {
+  const search = $('search');
+  search.oninput = () => {
+    const query = search.value.trim().toLowerCase();
+    const foundFilters = filters.search(query);
+    const foundStickers = stickers.search(query);
+    $('searchMsg').textContent = query ? `${foundFilters} filters, ${foundStickers} stickers` : '';
+  };
+  $('clearStickers').onclick = stickers.clear;
+  $('surprise').onclick = () => {
+    search.value = '';
+    search.oninput();
+    filters.surprise();
+    stickers.surprise();
+  };
 }
 
 function initializeAppearanceControls() {
@@ -231,12 +304,18 @@ function initializeAppearanceControls() {
     press($('frame-picker'), button);
   });
 
+  $('count-picker').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-count]');
+    if (button && setPhotoCount(button.dataset.count)) press($('count-picker'), button);
+  });
+
   const strip = $('strip');
   $('layout-picker').addEventListener('click', (event) => {
     const button = event.target.closest('[data-layout]');
     if (!button) return;
     state.layout = button.dataset.layout;
     strip.classList.toggle('collage', state.layout === 'collage');
+    strip.classList.toggle('horizontal', state.layout === 'horizontal');
     $('layout-picker').querySelectorAll('[data-layout]').forEach((item) =>
       item.setAttribute('aria-pressed', item === button)
     );
@@ -275,8 +354,9 @@ function initializeModeControls(onModeChange) {
 }
 
 export function initializeControls({ onSwitchCamera, onStartCamera, onModeChange = () => {} }) {
-  initializeFilters();
-  initializeStickers();
+  const filters = initializeFilters();
+  const stickers = initializeStickers();
+  initializeQuickTools(filters, stickers);
   initializeEffects();
   initializeAppearanceControls();
   $('switchCamera').onclick = onSwitchCamera;

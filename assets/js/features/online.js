@@ -1,5 +1,6 @@
 import { $, animateChange, session } from '../core/state.js';
-import { run } from './photos.js';
+import { run, setPhotoCount } from './photos.js';
+import { floatEmoji } from './cheer.js';
 
 const PREFIX = 'lpzbooth-';
 
@@ -36,7 +37,8 @@ function setRoomMessage(text) {
 
 function showCode(code) {
   $('code').textContent = code;
-  ['code', 'copyCode', 'copyLink'].forEach((id) => ($(id).hidden = !code));
+  ['code', 'copyCode', 'copyLink', 'showQr'].forEach((id) => ($(id).hidden = !code));
+  $('qr').hidden = true;
 }
 
 export function leave() {
@@ -55,9 +57,13 @@ function showRemote(stream) {
 
 function setConnection(connection) {
   session.conn = connection;
-  connection.on('open', () => setRoomMessage('Connected. Either of you can press Take 4 photos.'));
+  connection.on('open', () => setRoomMessage('Connected. Either of you can press Take photos.'));
   connection.on('data', (message) => {
-    if (message.type === 'start') run(message.timer);
+    if (message.type === 'start') {
+      setPhotoCount(message.count);
+      run(message.timer);
+    }
+    if (message.type === 'cheer') floatEmoji(message.emoji);
     if (message.type === 'retake') run(message.timer, Number(message.index));
   });
   connection.on('close', () => {
@@ -105,13 +111,47 @@ export function joinRoom(code) {
     setConnection(session.peer.connect(id));
     trackMediaCall(session.peer.call(id, session.stream)).on('stream', showRemote);
     setRoomMessage('Connecting...');
+    const joining = session.peer;
+    setTimeout(() => {
+      if (session.peer === joining && !session.conn?.open) {
+        setRoomMessage('Still connecting. Check the code, or try another network (school Wi-Fi can block rooms).');
+      }
+    }, 20000);
   });
+}
+
+const roomLink = () => `${location.origin}${location.pathname}?room=${$('code').textContent}`;
+
+// qrcode-generator is vendored and loaded on first use.
+let qrLoaded;
+const loadQr = () =>
+  (qrLoaded ||= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'assets/js/vendor/qrcode.js';
+    script.onload = resolve;
+    script.onerror = () => ((qrLoaded = null), reject(new Error('QR failed to load')));
+    document.head.append(script);
+  }));
+
+async function toggleQr() {
+  const box = $('qr');
+  if (!box.hidden) return (box.hidden = true);
+  try {
+    await loadQr();
+    const qr = window.qrcode(0, 'M');
+    qr.addData(roomLink());
+    qr.make();
+    box.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+    box.hidden = false;
+  } catch {
+    setRoomMessage("Couldn't make the QR code. Copy the link instead.");
+  }
 }
 
 export function initializeOnline() {
   $('make').onclick = makeRoom;
   $('joinBtn').onclick = () => joinRoom($('join').value);
   $('copyCode').onclick = () => navigator.clipboard.writeText($('code').textContent);
-  $('copyLink').onclick = () =>
-    navigator.clipboard.writeText(`${location.origin}${location.pathname}?room=${$('code').textContent}`);
+  $('copyLink').onclick = () => navigator.clipboard.writeText(roomLink());
+  $('showQr').onclick = toggleQr;
 }
