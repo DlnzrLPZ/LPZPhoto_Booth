@@ -1,5 +1,5 @@
-:root{--bg:#F7F4ED;--surface:#E9E5DB;--ink:#242321;--muted:#69665F;--line:#D0C9BE;--edge:#D0C9BE;--accent:#827D74;--ease:cubic-bezier(0.16,1,0.3,1);color-scheme:light}
-[data-theme="dark"]{--bg:#161615;--surface:#242320;--ink:#E9E5DB;--muted:#A9A49B;--line:#413E38;--edge:#413E38;--accent:#CCC5BB;color-scheme:dark}
+:root{--bg:#E7E3DB;--surface:#F5F2EC;--ink:#1C1917;--muted:#5C554D;--line:#C4BDAF;--edge:#C4BDAF;--accent:#4D6B2F;--ease:cubic-bezier(0.16,1,0.3,1);color-scheme:light}
+[data-theme="dark"]{--bg:#121214;--surface:#1C1C20;--ink:#F2F2F3;--muted:#A1A1AA;--line:#34343C;--edge:#34343C;--accent:#A3C77A;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Schibsted Grotesk',system-ui,sans-serif}
 button,input{font:inherit}
