@@ -281,6 +281,26 @@ downloadBtn.onclick = () => {
 
 // online mode: the room code is the PeerJS id; the host answers the guest's call with their camera
 const PREFIX = 'lpzbooth-'; // keeps our ids apart from other apps on the free PeerJS server
+
+// TURN relay for networks that block direct links (school Wi-Fi, some phone data).
+// Paste the username and password from your expressturn.com dashboard.
+// Anyone can read these in the page source, so use a free account made for this site.
+const TURN_USER = '';
+const TURN_PASS = '';
+const ICE_SERVERS = [{ urls: 'stun:stun.expressturn.com:3478' }, { urls: 'stun:stun.l.google.com:19302' }];
+if (TURN_USER && TURN_PASS) {
+  ICE_SERVERS.push({
+    urls: [
+      'turn:relay1.expressturn.com:3478',
+      'turn:relay1.expressturn.com:3478?transport=tcp',
+      'turns:relay1.expressturn.com:443',
+    ],
+    username: TURN_USER,
+    credential: TURN_PASS,
+  });
+}
+const newPeer = (id) => new Peer(id, { config: { iceServers: ICE_SERVERS } });
+
 let peer, conn;
 const roomMsg = (t) => ($('roomMsg').textContent = t);
 const showCode = (code) => {
@@ -331,7 +351,7 @@ function make() {
   leave();
   const bytes = crypto.getRandomValues(new Uint8Array(6));
   const code = Array.from(bytes, (b) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
-  peer = new Peer(PREFIX + code);
+  peer = newPeer(PREFIX + code);
   listen();
   peer.on('open', () => {
     showCode(code);
@@ -343,7 +363,7 @@ function join(code) {
   if (!stream) return roomMsg('Allow your camera first, then join a room.');
   leave();
   const id = PREFIX + code.trim().toUpperCase();
-  peer = new Peer();
+  peer = newPeer();
   listen();
   peer.on('open', () => {
     setConn(peer.connect(id));
