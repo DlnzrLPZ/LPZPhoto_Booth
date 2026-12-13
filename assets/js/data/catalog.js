@@ -50,7 +50,7 @@ const svg = (inner) =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`
   );
 
-export const STICKERS = {
+const STICKERS = {
   glasses: { label: 'Sunglasses', x: 0.35, y: 0.3, w: 0.3, src: svg('<path d="M3 10h18"/><rect x="3.5" y="10" width="7" height="5" rx="2" fill="#111"/><rect x="13.5" y="10" width="7" height="5" rx="2" fill="#111"/>') },
   crown: { label: 'Crown', x: 0.38, y: 0.06, w: 0.24, src: svg('<path d="M4 18h16M4 18L3 8l5 4 4-7 4 7 5-4-1 10"/>') },
   heart: { label: 'Heart', x: 0.08, y: 0.1, w: 0.14, src: svg('<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>') },
@@ -90,11 +90,28 @@ function addStickerPack(category, emojis, texts = []) {
   });
 }
 
-addStickerPack('Y2K', '🦋 Butterfly,💿 CD,📟 Pager,🪩 Disco ball,🌈 Rainbow,💖 Sparkling heart,✨ Sparkles,🫧 Bubbles,🎀 Ribbon,💋 Kiss,👛 Purse,🧚 Fairy', [['Y2K text', 'y2k', '#ff7ac8'], ['Luv u', 'luv u', '#7ad7ff']]);
-addStickerPack('Emo', '💀 Skull,🖤 Black heart,🕷️ Spider,🦇 Bat,⛓️ Chain,🥀 Wilted rose,🎸 Guitar,🎧 Headphones,🕸️ Web,☠️ Crossbones', [['XD', 'XD', '#39ff14'], [':3', ':3', '#ff2d95'], ['Rawr', 'rawr', '#ff2d95'], ['xoxo', 'xoxo', '#39ff14']]);
-addStickerPack('Cute', '🍓 Strawberry,🐰 Bunny,🐻 Bear,🧸 Teddy,🍒 Cherries,🌸 Blossom,☁️ Cloud,🍰 Cake,🐱 Cat,🐣 Chick,🍑 Peach,🍭 Lollipop', [['uwu', 'uwu', '#ffc2e0'], ['Heart text', '&lt;3', '#ff7ac8']]);
-addStickerPack('Korean', '🫰 Finger heart,✌️ Peace,🫶 Heart hands,💌 Love letter,🧋 Bubble tea,📷 Camera,🎤 Mic,🌙 Moon,🍜 Noodles,🍢 Rice cake skewer', [['Saranghae', '사랑해', '#ffc2e0'], ['Fighting', '화이팅', '#fff1b8'], ['Four cuts', '네컷', '#bfe3f5']]);
-addStickerPack('Japan', '🌸 Sakura,⛩️ Torii gate,🍙 Onigiri,🍥 Fish cake,🎏 Koinobori,🎐 Wind chime,🗻 Mount Fuji,🍵 Matcha,🍡 Dango,🦊 Fox', [['Kawaii', 'かわいい', '#ffc2e0'], ['Peace', 'ピース', '#fff1b8']]);
+const STICKER_PACKS = {
+  Y2K: ['🦋 Butterfly,💿 CD,📟 Pager,🪩 Disco ball,🌈 Rainbow,💖 Sparkling heart,✨ Sparkles,🫧 Bubbles,🎀 Ribbon,💋 Kiss,👛 Purse,🧚 Fairy', [['Y2K text', 'y2k', '#ff7ac8'], ['Luv u', 'luv u', '#7ad7ff']]],
+  Emo: ['💀 Skull,🖤 Black heart,🕷️ Spider,🦇 Bat,⛓️ Chain,🥀 Wilted rose,🎸 Guitar,🎧 Headphones,🕸️ Web,☠️ Crossbones', [['XD', 'XD', '#39ff14'], [':3', ':3', '#ff2d95'], ['Rawr', 'rawr', '#ff2d95'], ['xoxo', 'xoxo', '#39ff14']]],
+  Cute: ['🍓 Strawberry,🐰 Bunny,🐻 Bear,🧸 Teddy,🍒 Cherries,🌸 Blossom,☁️ Cloud,🍰 Cake,🐱 Cat,🐣 Chick,🍑 Peach,🍭 Lollipop', [['uwu', 'uwu', '#ffc2e0'], ['Heart text', '&lt;3', '#ff7ac8']]],
+  Korean: ['🫰 Finger heart,✌️ Peace,🫶 Heart hands,💌 Love letter,🧋 Bubble tea,📷 Camera,🎤 Mic,🌙 Moon,🍜 Noodles,🍢 Rice cake skewer', [['Saranghae', '사랑해', '#ffc2e0'], ['Fighting', '화이팅', '#fff1b8'], ['Four cuts', '네컷', '#bfe3f5']]],
+  Japan: ['🌸 Sakura,⛩️ Torii gate,🍙 Onigiri,🍥 Fish cake,🎏 Koinobori,🎐 Wind chime,🗻 Mount Fuji,🍵 Matcha,🍡 Dango,🦊 Fox', [['Kawaii', 'かわいい', '#ffc2e0'], ['Peace', 'ピース', '#fff1b8']]],
+};
+const loadedStickerCategories = new Set(['Props', 'Doodle']);
+export const STICKER_CATEGORIES = ['Props', 'Doodle', ...Object.keys(STICKER_PACKS)];
+
+export function getStickersInCategory(category) {
+  const pack = STICKER_PACKS[category];
+  if (pack && !loadedStickerCategories.has(category)) {
+    addStickerPack(category, ...pack);
+    loadedStickerCategories.add(category);
+  }
+  return Object.entries(STICKERS).filter(([, sticker]) => sticker.cat === category);
+}
+
+export function getSticker(id) {
+  return STICKERS[id];
+}
 
 export const STRIP_COLORS = ['#111111', '#ffffff', '#bdbdbd', '#f7c6d9', '#bfe3f5', '#d6efc7', '#fff1b8', '#e3d0f7'];
 export const SHOTS = 4;

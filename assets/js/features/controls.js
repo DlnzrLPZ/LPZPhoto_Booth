@@ -1,4 +1,4 @@
-import { FILTERS, STICKERS, STRIP_COLORS, inkFor } from '../data/catalog.js';
+import { FILTERS, getSticker, getStickersInCategory, STICKER_CATEGORIES, STRIP_COLORS, inkFor } from '../data/catalog.js';
 import { $, animateChange, press, session, state } from '../core/state.js';
 
 function createCategoryTabs(box, host) {
@@ -47,17 +47,20 @@ function initializeFilters() {
 
 function initializeStickers() {
   const host = $('stickerBtns');
+  const categoryBox = $('stickerCats');
   const stickerLayer = $('stickers');
   const sizeInput = $('size');
+  const categoryButtons = new Map();
+  const renderedCategories = new Set();
 
   function place(id) {
-    const sticker = STICKERS[id];
+    const sticker = getSticker(id);
     const image = session.stickerImages[id];
     image.style.cssText = `left:${sticker.x * 100}%;top:${sticker.y * 100}%;width:${sticker.w * 100}%`;
   }
 
   function move(id, x, y) {
-    const sticker = STICKERS[id];
+    const sticker = getSticker(id);
     const bounds = stickerLayer.getBoundingClientRect();
     sticker.x = Math.min(Math.max(x, 0), 1 - sticker.w);
     sticker.y = Math.min(Math.max(y, 0), 1 - (sticker.w * bounds.width) / bounds.height);
@@ -66,20 +69,22 @@ function initializeStickers() {
 
   function select(id) {
     session.selectedSticker = id;
-    for (const key in session.stickerImages) {
-      session.stickerImages[key].classList.toggle('sel', key === id);
+    for (const [key, image] of Object.entries(session.stickerImages)) {
+      image.classList.toggle('sel', key === id);
     }
     sizeInput.disabled = !id;
-    if (id) sizeInput.value = Math.round(STICKERS[id].w * 100);
+    if (id) sizeInput.value = Math.round(getSticker(id).w * 100);
   }
 
   sizeInput.oninput = () => {
     const id = session.selectedSticker;
-    STICKERS[id].w = sizeInput.value / 100;
-    move(id, STICKERS[id].x, STICKERS[id].y);
+    const sticker = getSticker(id);
+    sticker.w = sizeInput.value / 100;
+    move(id, sticker.x, sticker.y);
   };
 
-  for (const [id, sticker] of Object.entries(STICKERS)) {
+  function createStickerImage(id) {
+    const sticker = getSticker(id);
     const image = new Image();
     image.src = sticker.src;
     image.alt = sticker.label + ' sticker';
@@ -116,7 +121,10 @@ function initializeStickers() {
       event.preventDefault();
       move(id, sticker.x + direction[0] * 0.02, sticker.y + direction[1] * 0.02);
     };
+    return image;
+  }
 
+  function createStickerButton(id, sticker) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = sticker.raw ? 'ib emo' : 'ib';
@@ -126,15 +134,38 @@ function initializeStickers() {
     button.innerHTML = `<img src="${sticker.src}" alt="">`;
     button.onclick = () => {
       const enabled = !state.stickers.has(id);
+      const image = session.stickerImages[id] || createStickerImage(id);
       enabled ? state.stickers.add(id) : state.stickers.delete(id);
       image.hidden = !enabled;
       button.setAttribute('aria-pressed', enabled);
       if (enabled) select(id);
       else if (session.selectedSticker === id) select(null);
     };
-    host.append(button);
+    return button;
   }
-  createCategoryTabs($('stickerCats'), host);
+
+  function showCategory(category) {
+    if (!renderedCategories.has(category)) {
+      for (const [id, sticker] of getStickersInCategory(category)) {
+        host.append(createStickerButton(id, sticker));
+      }
+      renderedCategories.add(category);
+    }
+    host.querySelectorAll('button[data-cat]').forEach((button) => (button.hidden = button.dataset.cat !== category));
+    press(categoryBox, categoryButtons.get(category));
+  }
+
+  for (const category of STICKER_CATEGORIES) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'chip';
+    button.dataset.c = category;
+    button.textContent = category;
+    button.onclick = () => showCategory(category);
+    categoryBox.append(button);
+    categoryButtons.set(category, button);
+  }
+  showCategory(STICKER_CATEGORIES[0]);
 }
 
 function initializeAppearanceControls() {
@@ -174,11 +205,17 @@ function initializeAppearanceControls() {
   $('caption').oninput = (event) => ($('cap').textContent = event.target.value);
 
   const root = document.documentElement;
+  let themeTransitionTimeout;
   const showTheme = () => ($('theme').textContent = root.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode');
   $('theme').onclick = () => {
+    root.dataset.themeTransitioning = 'true';
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('theme', root.dataset.theme); } catch {}
     showTheme();
+    clearTimeout(themeTransitionTimeout);
+    themeTransitionTimeout = setTimeout(() => {
+      delete root.dataset.themeTransitioning;
+    }, 560);
   };
   showTheme();
 
@@ -194,10 +231,28 @@ function initializeAppearanceControls() {
   });
 }
 
-export function initializeControls({ onSwitchCamera, onStartCamera }) {
+function initializeModeControls(onModeChange) {
+  const modes = $('modes');
+  function setMode(mode, notify = true) {
+    const button = modes.querySelector(`[data-mode="${mode}"]`);
+    if (!button) return;
+    press(modes, button);
+    $('room').hidden = mode !== 'online';
+    if (notify) onModeChange(mode);
+  }
+
+  modes.onclick = (event) => {
+    const button = event.target.closest('[data-mode]');
+    if (button) setMode(button.dataset.mode);
+  };
+  return setMode;
+}
+
+export function initializeControls({ onSwitchCamera, onStartCamera, onModeChange = () => {} }) {
   initializeFilters();
   initializeStickers();
   initializeAppearanceControls();
   $('switchCamera').onclick = onSwitchCamera;
   $('retry').onclick = onStartCamera;
+  return { setMode: initializeModeControls(onModeChange) };
 }

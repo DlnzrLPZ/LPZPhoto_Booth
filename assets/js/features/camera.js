@@ -1,4 +1,4 @@
-import { FILTERS, STICKERS } from '../data/catalog.js';
+import { FILTERS, getSticker } from '../data/catalog.js';
 import { $, animateChange, session, state } from '../core/state.js';
 
 const video = $('video');
@@ -119,7 +119,7 @@ export function capture() {
   if (paired) drawCover(context, remote, photoWidth, 0, photoWidth, height, false);
   context.filter = 'none';
   for (const id of state.stickers) {
-    const sticker = STICKERS[id];
+    const sticker = getSticker(id);
     context.drawImage(session.stickerImages[id], sticker.x * photoWidth, sticker.y * height, sticker.w * photoWidth, sticker.w * photoWidth);
   }
   return canvas;

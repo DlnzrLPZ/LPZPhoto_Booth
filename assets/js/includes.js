@@ -1,5 +1,10 @@
 const loaderScript = document.currentScript;
 
+function signalAppReady() {
+  document.documentElement.dataset.appReady = 'true';
+  window.dispatchEvent(new Event('booth:ready'));
+}
+
 async function loadFragment(path) {
   const response = await fetch(new URL(path, loaderScript.src));
   if (!response.ok) {
@@ -36,12 +41,16 @@ Promise.all([
     const app = document.createElement('script');
     app.type = 'module';
     app.src = new URL('./app.js', loaderScript.src);
+    app.addEventListener('error', signalAppReady, { once: true });
     document.body.append(app);
   })
   .catch((error) => {
     clearTimeout(loadingTimer);
     document.getElementById('loading-skeleton').hidden = true;
     document.getElementById('loading-status').textContent = '';
+    const welcome = document.getElementById('welcome');
+    if (!welcome.firstElementChild) welcome.remove();
+    signalAppReady();
     console.error('Failed to load page components.', error);
     const message = document.createElement('p');
     message.setAttribute('role', 'alert');

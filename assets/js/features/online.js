@@ -1,4 +1,4 @@
-import { $, animateChange, press, session } from '../core/state.js';
+import { $, animateChange, session } from '../core/state.js';
 import { run } from './photos.js';
 
 const PREFIX = 'lpzbooth-';
@@ -39,7 +39,7 @@ function showCode(code) {
   ['code', 'copyCode', 'copyLink'].forEach((id) => ($(id).hidden = !code));
 }
 
-function leave() {
+export function leave() {
   session.peer?.destroy();
   session.peer = session.conn = null;
   session.mediaCalls.clear();
@@ -95,7 +95,7 @@ function makeRoom() {
   });
 }
 
-function joinRoom(code) {
+export function joinRoom(code) {
   if (!session.stream) return setRoomMessage('Allow your camera first, then join a room.');
   leave();
   const id = PREFIX + code.trim().toUpperCase();
@@ -108,25 +108,10 @@ function joinRoom(code) {
   });
 }
 
-function setMode(mode) {
-  press($('modes'), $('modes').querySelector(`[data-mode="${mode}"]`));
-  $('room').hidden = mode !== 'online';
-  if (mode === 'solo') leave();
-}
-
 export function initializeOnline() {
-  $('modes').onclick = (event) => event.target.dataset.mode && setMode(event.target.dataset.mode);
   $('make').onclick = makeRoom;
   $('joinBtn').onclick = () => joinRoom($('join').value);
   $('copyCode').onclick = () => navigator.clipboard.writeText($('code').textContent);
   $('copyLink').onclick = () =>
     navigator.clipboard.writeText(`${location.origin}${location.pathname}?room=${$('code').textContent}`);
-
-  const roomCode = new URLSearchParams(location.search).get('room');
-  if (!roomCode) return null;
-  return () => {
-    setMode('online');
-    $('join').value = roomCode;
-    joinRoom(roomCode);
-  };
 }
