@@ -206,7 +206,11 @@ function initializeAppearanceControls() {
 
   const root = document.documentElement;
   let themeTransitionTimeout;
-  const showTheme = () => ($('theme').textContent = root.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode');
+  const showTheme = () => {
+    const theme = root.dataset.theme === 'dark' ? 'dark' : 'light';
+    $('theme').textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
+    $('favicon').href = `assets/images/favicon-${theme}.png`;
+  };
   $('theme').onclick = () => {
     root.dataset.themeTransitioning = 'true';
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';

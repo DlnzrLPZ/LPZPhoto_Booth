@@ -23,7 +23,7 @@ Then open http://localhost:8000.
 - `index.html`: document shell and shared styles/scripts
 - `pages/`: page markup loaded into the shell, including `welcome.html` and the booth in `home.html`
 - `components/`: reusable navbar and footer fragments
-- `assets/images/`: site images
+- `assets/images/`: site images and light/dark brand and favicon PNGs
 - `assets/css/`: shared site styles and welcome-screen styles
 - `assets/js/app.js`: app entry point; initializes the feature modules
 - `assets/js/core/`: shared state and DOM helpers
