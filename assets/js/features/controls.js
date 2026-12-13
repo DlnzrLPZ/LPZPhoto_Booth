@@ -1,5 +1,5 @@
 import { FILTERS, getSticker, getStickersInCategory, STICKER_CATEGORIES, STRIP_COLORS, inkFor } from '../data/catalog.js';
-import { $, animateChange, press, session, state } from '../core/state.js';
+import { $, animateChange, press, session, state, stampText } from '../core/state.js';
 
 function createCategoryTabs(box, host) {
   const categories = [...new Set([...host.children].map((button) => button.dataset.cat))];
@@ -223,6 +223,14 @@ function initializeAppearanceControls() {
   };
   showTheme();
 
+  $('frame-picker').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-frame]');
+    if (!button) return;
+    state.frame = button.dataset.frame;
+    for (const frame of ['film', 'round']) $('strip').classList.toggle(frame, state.frame === frame);
+    press($('frame-picker'), button);
+  });
+
   const strip = $('strip');
   $('layout-picker').addEventListener('click', (event) => {
     const button = event.target.closest('[data-layout]');
@@ -233,6 +241,20 @@ function initializeAppearanceControls() {
       item.setAttribute('aria-pressed', item === button)
     );
   });
+}
+
+function initializeEffects() {
+  const stage = $('stage');
+  $('fxDate').textContent = stampText();
+  $('effects').onclick = (event) => {
+    const button = event.target.closest('[data-fx]');
+    if (!button) return;
+    const effect = button.dataset.fx;
+    const enabled = !state.effects.has(effect);
+    enabled ? state.effects.add(effect) : state.effects.delete(effect);
+    button.setAttribute('aria-pressed', enabled);
+    stage.classList.toggle(effect, enabled);
+  };
 }
 
 function initializeModeControls(onModeChange) {
@@ -255,6 +277,7 @@ function initializeModeControls(onModeChange) {
 export function initializeControls({ onSwitchCamera, onStartCamera, onModeChange = () => {} }) {
   initializeFilters();
   initializeStickers();
+  initializeEffects();
   initializeAppearanceControls();
   $('switchCamera').onclick = onSwitchCamera;
   $('retry').onclick = onStartCamera;

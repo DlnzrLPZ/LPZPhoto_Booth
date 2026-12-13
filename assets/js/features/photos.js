@@ -80,9 +80,11 @@ function downloadStrip() {
   const gap = 20;
   const captionHeight = 90;
   const collage = state.layout === 'collage';
+  const film = state.frame === 'film';
+  const side = film ? padding + 34 : padding;
   const frameWidth = collage ? 420 : 560;
   const frameHeight = frameWidth * 3 / 4;
-  const width = collage ? frameWidth * 2 + gap + padding * 2 : frameWidth + padding * 2;
+  const width = collage ? frameWidth * 2 + gap + side * 2 : frameWidth + side * 2;
   const height = collage
     ? frameHeight * 2 + gap + padding + captionHeight
     : padding + SHOTS * frameHeight + (SHOTS - 1) * gap + captionHeight;
@@ -93,10 +95,28 @@ function downloadStrip() {
   const background = state.color;
   context.fillStyle = background;
   context.fillRect(0, 0, width, height);
+  if (film) {
+    context.fillStyle = inkFor(background);
+    context.globalAlpha = 0.85;
+    for (let y = 22; y < height - captionHeight; y += 44) {
+      context.beginPath();
+      context.roundRect(16, y, 18, 26, 5);
+      context.roundRect(width - 34, y, 18, 26, 5);
+      context.fill();
+    }
+    context.globalAlpha = 1;
+  }
   state.shots.forEach((shot, index) => {
-    const x = collage ? padding + (index % 2) * (frameWidth + gap) : padding;
+    const x = collage ? side + (index % 2) * (frameWidth + gap) : side;
     const y = collage ? padding + Math.floor(index / 2) * (frameHeight + gap) : padding + index * (frameHeight + gap);
+    context.save();
+    if (state.frame === 'round') {
+      context.beginPath();
+      context.roundRect(x, y, frameWidth, frameHeight, 28);
+      context.clip();
+    }
     context.drawImage(shot, x, y, frameWidth, frameHeight);
+    context.restore();
   });
   context.fillStyle = inkFor(background);
   context.font = "500 28px 'Schibsted Grotesk', system-ui, sans-serif";

@@ -6,6 +6,8 @@ export const state = {
   timer: 3,
   color: '#111111',
   layout: 'vertical',
+  frame: 'plain',
+  effects: new Set(),
   shots: [],
   busy: false,
 };
@@ -38,4 +40,11 @@ export function setShotText(text) {
 
 export function press(group, button) {
   group.querySelectorAll('button').forEach((item) => item.setAttribute('aria-pressed', item === button));
+}
+
+// digicam-style date stamp, e.g. '26 12 13
+export function stampText() {
+  const date = new Date();
+  const part = (n) => String(n).padStart(2, '0');
+  return `'${part(date.getFullYear() % 100)} ${part(date.getMonth() + 1)} ${part(date.getDate())}`;
 }

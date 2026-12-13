@@ -42,6 +42,45 @@ export const FILTERS = {
   pop: ['Pop', 'saturate(2.6) contrast(1.2)', 'Fun'],
   mint: ['Mint', 'hue-rotate(110deg) saturate(1.2) brightness(1.05)', 'Fun'],
   invert: ['Invert', 'invert(1) hue-rotate(180deg)', 'Fun'],
+  portra: ['Portra-ish', 'sepia(0.2) saturate(1.15) contrast(0.95) brightness(1.08) hue-rotate(-5deg)', 'Film'],
+  gold: ['Golden hour', 'sepia(0.4) saturate(1.5) brightness(1.1) hue-rotate(-12deg)', 'Film'],
+  disposable: ['Disposable', 'contrast(1.3) saturate(1.2) brightness(1.1) sepia(0.15)', 'Film'],
+  instant: ['Instant', 'sepia(0.25) contrast(0.9) brightness(1.12) saturate(1.1) hue-rotate(-6deg)', 'Film'],
+  cross: ['Cross process', 'hue-rotate(30deg) saturate(1.8) contrast(1.2) sepia(0.2)', 'Film'],
+  slide: ['Slide', 'saturate(1.6) contrast(1.25) brightness(0.95)', 'Film'],
+  teal: ['Teal orange', 'hue-rotate(-12deg) saturate(1.4) contrast(1.15) sepia(0.15)', 'Film'],
+  expired: ['Expired', 'sepia(0.35) saturate(0.8) contrast(0.85) hue-rotate(15deg) brightness(1.05)', 'Film'],
+  sleaze: ['Indie sleaze', 'contrast(1.4) saturate(0.9) brightness(1.15) sepia(0.12)', 'Indie'],
+  tumblr: ['Tumblr 2014', 'contrast(0.85) brightness(1.1) saturate(0.75) sepia(0.2)', 'Indie'],
+  vsco: ['VSCO fade', 'contrast(0.88) brightness(1.1) saturate(0.85) hue-rotate(-5deg) sepia(0.1)', 'Indie'],
+  softgrunge: ['Soft grunge', 'grayscale(0.4) contrast(1.15) brightness(0.95) sepia(0.2)', 'Indie'],
+  hipster: ['Hipster', 'sepia(0.4) contrast(1.2) saturate(1.3) brightness(0.95)', 'Indie'],
+  lomo: ['Lomo', 'contrast(1.4) saturate(1.5) brightness(0.9)', 'Indie'],
+  xpro: ['X-pro', 'contrast(1.3) saturate(1.4) hue-rotate(-10deg) sepia(0.25)', 'Indie'],
+  vapor: ['Vaporwave', 'hue-rotate(290deg) saturate(1.8) contrast(1.1) brightness(1.05)', 'Vapor'],
+  frutiger: ['Frutiger', 'hue-rotate(155deg) saturate(1.4) brightness(1.15) contrast(0.95)', 'Vapor'],
+  webcore: ['Webcore', 'hue-rotate(60deg) saturate(2) contrast(1.2)', 'Vapor'],
+  synth: ['Synthwave', 'hue-rotate(260deg) saturate(2.2) contrast(1.25) brightness(0.9)', 'Vapor'],
+  sunset: ['Sunset', 'sepia(0.5) hue-rotate(-30deg) saturate(2) brightness(1.05)', 'Vapor'],
+  cyber: ['Cyber', 'hue-rotate(170deg) saturate(2.4) contrast(1.3) brightness(0.9)', 'Vapor'],
+  cottage: ['Cottagecore', 'sepia(0.3) hue-rotate(30deg) saturate(1.1) brightness(1.08) contrast(0.92)', 'Cottage'],
+  academia: ['Dark academia', 'sepia(0.5) contrast(1.2) brightness(0.8) saturate(0.8)', 'Cottage'],
+  coquette: ['Coquette', 'brightness(1.15) contrast(0.88) saturate(1.1) hue-rotate(320deg) sepia(0.15)', 'Cottage'],
+  cleangirl: ['Clean girl', 'brightness(1.12) contrast(1.02) saturate(0.85) sepia(0.1)', 'Cottage'],
+  coastal: ['Coastal', 'hue-rotate(10deg) saturate(0.8) brightness(1.15) contrast(0.9)', 'Cottage'],
+  quiet: ['Quiet luxury', 'grayscale(0.35) contrast(1.05) brightness(1.05) sepia(0.15)', 'Cottage'],
+  autumn: ['Autumn', 'sepia(0.45) saturate(1.6) hue-rotate(-18deg) contrast(1.05)', 'Cottage'],
+  club: ['Club', 'brightness(0.75) contrast(1.4) saturate(1.8) hue-rotate(280deg)', 'Night'],
+  neonblue: ['Neon blue', 'hue-rotate(200deg) saturate(2.5) contrast(1.3) brightness(0.85)', 'Night'],
+  redroom: ['Red room', 'sepia(1) hue-rotate(-50deg) saturate(3) brightness(0.8) contrast(1.2)', 'Night'],
+  moon: ['Moonlight', 'grayscale(0.3) hue-rotate(200deg) brightness(0.85) contrast(1.15) saturate(1.4)', 'Night'],
+  techno: ['Tech noir', 'grayscale(0.8) contrast(1.5) brightness(0.7) hue-rotate(190deg) sepia(0.2)', 'Night'],
+  highkey: ['High key', 'grayscale(1) brightness(1.35) contrast(0.8)', 'Mono'],
+  lowkey: ['Low key', 'grayscale(1) brightness(0.65) contrast(1.6)', 'Mono'],
+  silver: ['Silver', 'grayscale(1) contrast(1.2) brightness(1.05)', 'Mono'],
+  newsprint: ['Newsprint', 'grayscale(1) contrast(0.9) sepia(0.15) brightness(1.05)', 'Mono'],
+  cyano: ['Cyanotype', 'sepia(1) hue-rotate(170deg) saturate(2.2) brightness(0.95)', 'Mono'],
+  rosegold: ['Rose gold', 'grayscale(0.6) sepia(0.5) hue-rotate(-20deg) saturate(1.6) brightness(1.1)', 'Mono'],
 };
 
 const svg = (inner) =>
@@ -96,6 +135,15 @@ const STICKER_PACKS = {
   Cute: ['🍓 Strawberry,🐰 Bunny,🐻 Bear,🧸 Teddy,🍒 Cherries,🌸 Blossom,☁️ Cloud,🍰 Cake,🐱 Cat,🐣 Chick,🍑 Peach,🍭 Lollipop', [['uwu', 'uwu', '#ffc2e0'], ['Heart text', '&lt;3', '#ff7ac8']]],
   Korean: ['🫰 Finger heart,✌️ Peace,🫶 Heart hands,💌 Love letter,🧋 Bubble tea,📷 Camera,🎤 Mic,🌙 Moon,🍜 Noodles,🍢 Rice cake skewer', [['Saranghae', '사랑해', '#ffc2e0'], ['Fighting', '화이팅', '#fff1b8'], ['Four cuts', '네컷', '#bfe3f5']]],
   Japan: ['🌸 Sakura,⛩️ Torii gate,🍙 Onigiri,🍥 Fish cake,🎏 Koinobori,🎐 Wind chime,🗻 Mount Fuji,🍵 Matcha,🍡 Dango,🦊 Fox', [['Kawaii', 'かわいい', '#ffc2e0'], ['Peace', 'ピース', '#fff1b8']]],
+  Web: ['💾 Floppy disk,📠 Fax,🖥️ Computer,📀 DVD,🕹️ Joystick,🎮 Game pad,📞 Phone,💽 Minidisc,🔊 Speaker,⌨️ Keyboard,🖱️ Mouse,🌐 Globe', [['LOL', 'lol', '#7ad7ff'], ['BRB', 'brb', '#ffc2e0'], ['OMG', 'omg', '#fff1b8'], ['BFF', 'bff', '#ff7ac8']]],
+  Indie: ['🌵 Cactus,🔺 Triangle,🏔️ Mountain,🌿 Leaf,☮️ Peace,🌙 Moon,☕ Coffee,📻 Radio,🛹 Skateboard,🎞️ Film,🌻 Sunflower,🪐 Planet', [['YOLO', 'yolo', '#fff1b8'], ['TBT', '#tbt', '#bfe3f5'], ['Selfie', 'selfie', '#ffc2e0']]],
+  Vapor: ['🌴 Palm tree,🗿 Moai,🌅 Sunset,📺 TV,🐬 Dolphin,🪐 Saturn,💧 Droplet,🌊 Wave,🔮 Crystal ball,🧊 Ice,👾 Alien game,🏛️ Statue hall', [['Dream', 'ドリーム', '#ff7ac8'], ['Vapor', 'vapor', '#7ad7ff']]],
+  Cottage: ['🍄 Mushroom,🐝 Bee,🧺 Basket,📚 Books,🕯️ Candle,🪶 Feather,🗝️ Key,🍯 Honey,🫖 Teapot,🐇 Rabbit,🦉 Owl,🕰️ Clock', [['Cozy', 'cozy', '#d6efc7'], ['Read', 'read', '#fff1b8']]],
+  Coquette: ['🩰 Ballet shoes,🕊️ Dove,🦢 Swan,🤍 White heart,🩷 Pink heart,🧁 Cupcake,🌷 Tulip,🪞 Mirror,🥂 Champagne,💐 Bouquet,🎠 Carousel,🍬 Candy', [['Bow', 'bow', '#ffc2e0'], ['Darling', 'darling', '#ffffff']]],
+  Neon: ['🌃 Night city,🌆 City dusk,🚘 Car,🎹 Synth,🕶️ Shades,⚡ Bolt,🔥 Fire,💎 Gem,🎱 Eight ball,🍸 Cocktail,🚀 Rocket,🛸 UFO', [['Neon', 'neon', '#39ff14'], ['Night', 'night', '#7ad7ff']]],
+  Party: ['🎉 Party popper,🎈 Balloon,🎂 Birthday cake,🎁 Gift,🥳 Party face,🪅 Pinata,🍾 Bottle,🎊 Confetti,🎆 Fireworks,🕺 Dancer,💃 Dancer,📸 Camera flash', [['Party', 'party', '#ff7ac8'], ['Cheers', 'cheers', '#fff1b8'], ['Happy birthday', 'hbd', '#bfe3f5']]],
+  Season: ['🎄 Christmas tree,☃️ Snowman,❄️ Snowflake,🎅 Santa,🎃 Pumpkin,🍂 Leaves,☀️ Sun,🏖️ Beach,🌸 Spring,🧣 Scarf,🦃 Turkey,🧧 Red envelope', [['Winter', 'winter', '#bfe3f5'], ['Summer', 'summer', '#fff1b8']]],
+  Thai: ['🐘 Elephant,🛺 Tuk tuk,🥭 Mango,🪷 Lotus,🙏 Wai,🏝️ Island,🌶️ Chili,🥥 Coconut,🛕 Temple,🧋 Thai tea,🍍 Pineapple,🐟 Fish', [['Hello', 'สวัสดี', '#ffc2e0'], ['Fighting', 'สู้ๆ', '#fff1b8'], ['Cute', 'น่ารัก', '#bfe3f5']]],
 };
 const loadedStickerCategories = new Set(['Props', 'Doodle']);
 export const STICKER_CATEGORIES = ['Props', 'Doodle', ...Object.keys(STICKER_PACKS)];
@@ -113,7 +161,7 @@ export function getSticker(id) {
   return STICKERS[id];
 }
 
-export const STRIP_COLORS = ['#111111', '#ffffff', '#bdbdbd', '#f7c6d9', '#bfe3f5', '#d6efc7', '#fff1b8', '#e3d0f7'];
+export const STRIP_COLORS = ['#111111', '#ffffff', '#bdbdbd', '#f7c6d9', '#bfe3f5', '#d6efc7', '#fff1b8', '#e3d0f7', '#f4ecdc', '#7a1f2e', '#1f2a44', '#c8d5b9', '#e8b4a0', '#ff6fae'];
 export const SHOTS = 4;
 
 export function inkFor(hex) {

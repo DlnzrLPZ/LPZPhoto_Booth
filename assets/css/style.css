@@ -33,8 +33,16 @@ h1{margin:0 0 10px;font-weight:500;font-size:40px;line-height:1.1;letter-spacing
 .booth{flex:999 1 560px;max-width:720px;min-width:0}
 .side{flex:1 1 240px;max-width:280px;min-width:0;display:flex;flex-direction:column;gap:20px}
 
+/* effects overlay */
+.fx{position:absolute;inset:0;pointer-events:none}
+.fx::before,.fx::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity 200ms var(--ease)}
+.fx::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+.fx::after{box-shadow:inset 0 0 140px 50px rgba(0,0,0,.6)}
+.grain .fx::before,.vignette .fx::after{opacity:1}
+.fx span{position:absolute;right:4%;bottom:5%;display:none;color:#ff8a1f;font:700 clamp(14px,3.2cqw,22px) 'Courier New',monospace;text-shadow:0 0 6px rgba(255,120,0,.6)}
+.stamp .fx span{display:block}
 /* stage */
-.stage{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--surface)}
+.stage{container-type:inline-size;position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--surface)}
 video{display:block;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);transition:filter 180ms var(--ease)}
 #remote{position:absolute;top:0;right:0;width:50%;transform:none;display:none}
 .paired video{width:50%}
@@ -95,6 +103,11 @@ video{display:block;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)
 .frame-retake{position:absolute;right:6px;bottom:6px;min-height:32px;padding:0 9px;border:1px solid rgba(255,255,255,.8);border-radius:3px;background:rgba(0,0,0,.68);color:#fff;font-size:12px;opacity:0;transition:opacity 140ms var(--ease),transform 100ms var(--ease)}
 .frame:hover .frame-retake,.frame:focus-within .frame-retake{opacity:1}
 .frame-retake:disabled{opacity:.45}
+.strip.film{position:relative;width:228px;padding:14px 30px}
+.strip.film::before,.strip.film::after{content:"";position:absolute;top:0;bottom:0;width:10px;background:repeating-linear-gradient(to bottom,transparent 0 6px,var(--fg) 6px 16px,transparent 16px 22px);opacity:.8}
+.strip.film::before{left:10px}.strip.film::after{right:10px}
+.strip.round .frame{border-radius:10px}
+.collage.film.strip{width:308px}
 .collage.strip{display:grid;width:280px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px}
 .collage .cap{grid-column:1/-1}
 .collage .frame-retake{right:4px;bottom:4px;min-height:28px;padding:0 6px}

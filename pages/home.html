@@ -23,6 +23,7 @@
     <div class="stage" id="stage">
       <video id="video" autoplay playsinline muted></video>
       <video id="remote" autoplay playsinline muted></video>
+      <div class="fx" id="fx"><span id="fxDate"></span></div>
       <div class="stickers" id="stickers"></div>
       <div class="count" id="count" hidden aria-live="assertive"></div>
       <div class="flash" id="flash"></div>
@@ -47,6 +48,14 @@
       <div class="size"><label for="size">Size</label><input id="size" type="range" min="8" max="50" value="30" disabled></div>
       <span class="hint">Drag a sticker on the photo to move it.</span>
     </div>
+    <div class="row">
+      <span class="lab">Effects</span>
+      <div class="group" id="effects">
+        <button class="tb" type="button" data-fx="grain" aria-pressed="false">Film grain</button>
+        <button class="tb" type="button" data-fx="vignette" aria-pressed="false">Vignette</button>
+        <button class="tb" type="button" data-fx="stamp" aria-pressed="false">Date stamp</button>
+      </div>
+    </div>
     <div class="row between">
       <div class="timer">
         <span class="lab">Timer</span>
@@ -64,6 +73,11 @@
     <div class="layout-picker" id="layout-picker" role="group" aria-label="Photo strip layout">
       <button class="tb" type="button" data-layout="vertical" aria-pressed="true">Vertical</button>
       <button class="tb" type="button" data-layout="collage" aria-pressed="false">2×2</button>
+    </div>
+    <div class="layout-picker" id="frame-picker" role="group" aria-label="Photo strip frame">
+      <button class="tb" type="button" data-frame="plain" aria-pressed="true">Plain</button>
+      <button class="tb" type="button" data-frame="film" aria-pressed="false">Film</button>
+      <button class="tb" type="button" data-frame="round" aria-pressed="false">Rounded</button>
     </div>
     <div class="strip" id="strip">
       <div class="frame"></div><div class="frame"></div><div class="frame"></div><div class="frame"></div>
