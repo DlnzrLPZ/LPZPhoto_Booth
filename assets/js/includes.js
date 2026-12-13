@@ -13,12 +13,20 @@ const loadingTimer = setTimeout(() => {
   document.getElementById('loading-status').textContent = 'Loading the photo booth.';
 }, 220);
 
+const welcomeLoaded = loadFragment('../../pages/welcome.html').then((welcome) => {
+  document.getElementById('welcome').innerHTML = welcome;
+  const script = document.createElement('script');
+  script.src = new URL('./welcome.js', loaderScript.src);
+  document.body.append(script);
+});
+
 Promise.all([
+  welcomeLoaded,
   loadFragment('../../components/navbar/navbar.html'),
   loadFragment('../../pages/home.html'),
   loadFragment('../../components/footer/footer.html'),
 ])
-  .then(([navbar, home, footer]) => {
+  .then(([, navbar, home, footer]) => {
     clearTimeout(loadingTimer);
     document.getElementById('loading-skeleton').hidden = true;
     document.getElementById('loading-status').textContent = '';
@@ -26,6 +34,7 @@ Promise.all([
     document.getElementById('page-content').innerHTML = home;
     document.getElementById('footer').innerHTML = footer;
     const app = document.createElement('script');
+    app.type = 'module';
     app.src = new URL('./app.js', loaderScript.src);
     document.body.append(app);
   })

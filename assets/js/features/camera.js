@@ -1,0 +1,126 @@
+import { FILTERS, STICKERS } from '../data/catalog.js';
+import { $, animateChange, session, state } from '../core/state.js';
+
+const video = $('video');
+const remote = $('remote');
+const stage = $('stage');
+const takeButton = $('take');
+const switchCameraButton = $('switchCamera');
+
+function showNotice(text) {
+  $('noticeText').textContent = text;
+  $('notice').hidden = false;
+}
+
+export async function startCamera() {
+  $('notice').hidden = true;
+  if (!navigator.mediaDevices?.getUserMedia) {
+    return showNotice("This browser can't open the camera. Open the site over https, or use a current Chrome, Firefox or Safari.");
+  }
+  try {
+    session.stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } },
+      audio: false,
+    });
+    video.srcObject = session.stream;
+    session.cameraFacing = session.stream.getVideoTracks()[0]?.getSettings().facingMode || 'user';
+    updateCameraControl();
+    takeButton.disabled = false;
+    switchCameraButton.disabled = false;
+  } catch {
+    showNotice('The camera is blocked. Allow camera access for this site in your browser, then press Try again.');
+  }
+}
+
+function updateCameraControl() {
+  switchCameraButton.textContent = session.cameraFacing === 'environment' ? 'Use front camera' : 'Use rear camera';
+  video.style.transform = session.cameraFacing === 'environment' ? 'none' : 'scaleX(-1)';
+  $('cameraMsg').textContent = session.cameraFacing === 'environment' ? 'Rear camera' : 'Front camera';
+  $('cameraNotice').hidden = true;
+}
+
+export async function switchCamera() {
+  if (!session.stream || state.busy || session.switchingCamera) return;
+  session.switchingCamera = true;
+  switchCameraButton.disabled = true;
+  const oldStream = session.stream;
+  const oldTrack = oldStream.getVideoTracks()[0];
+  const nextFacing = session.cameraFacing === 'environment' ? 'user' : 'environment';
+  let nextStream;
+  const changedSenders = [];
+  try {
+    nextStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { exact: nextFacing }, width: { ideal: 1280 }, height: { ideal: 960 } },
+      audio: false,
+    });
+    const nextTrack = nextStream.getVideoTracks()[0];
+    if (!nextTrack) throw new Error('No video track was returned.');
+
+    for (const call of session.mediaCalls) {
+      const sender = call.peerConnection?.getSenders().find((item) => item.track?.kind === 'video');
+      if (!sender) throw new Error('The online video connection is not ready to switch cameras.');
+      await sender.replaceTrack(nextTrack);
+      changedSenders.push(sender);
+    }
+
+    session.stream = nextStream;
+    session.cameraFacing = nextFacing;
+    video.srcObject = nextStream;
+    updateCameraControl();
+    oldStream.getTracks().forEach((track) => track.stop());
+  } catch {
+    for (const sender of changedSenders) {
+      try { await sender.replaceTrack(oldTrack); } catch {}
+    }
+    nextStream?.getTracks().forEach((track) => track.stop());
+    const message = `Couldn't open the ${nextFacing === 'environment' ? 'rear' : 'front'} camera. Keeping the current camera.`;
+    $('cameraMsg').textContent = message;
+    $('cameraNotice').textContent = message;
+    $('cameraNotice').hidden = false;
+    animateChange($('cameraMsg'));
+  } finally {
+    session.switchingCamera = false;
+    switchCameraButton.disabled = false;
+  }
+}
+
+function drawCover(context, source, x, y, width, height, mirror) {
+  const scale = Math.max(width / source.videoWidth, height / source.videoHeight);
+  const sourceWidth = width / scale;
+  const sourceHeight = height / scale;
+  context.save();
+  context.translate(mirror ? x + width : x, y);
+  if (mirror) context.scale(-1, 1);
+  context.drawImage(
+    source,
+    (source.videoWidth - sourceWidth) / 2,
+    (source.videoHeight - sourceHeight) / 2,
+    sourceWidth,
+    sourceHeight,
+    0,
+    0,
+    width,
+    height
+  );
+  context.restore();
+}
+
+export function capture() {
+  const width = 800;
+  const height = 600;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  const paired = stage.classList.contains('paired');
+  const photoWidth = paired ? width / 2 : width;
+  context.filter = FILTERS[state.filter][1];
+  drawCover(context, video, 0, 0, photoWidth, height, session.cameraFacing !== 'environment');
+  if (paired) drawCover(context, remote, photoWidth, 0, photoWidth, height, false);
+  context.filter = 'none';
+  for (const id of state.stickers) {
+    const sticker = STICKERS[id];
+    context.drawImage(session.stickerImages[id], sticker.x * photoWidth, sticker.y * height, sticker.w * photoWidth, sticker.w * photoWidth);
+  }
+  return canvas;
+}

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/picture/banner.jpeg" alt="LPZ's Booth Banner" width="100%">
+  <img src="assets/images/banner.jpeg" alt="LPZ's Booth Banner" width="100%">
 </p>
 
 # LPZ's Booth
@@ -20,13 +20,17 @@ Then open http://localhost:8000.
 
 ## Files
 
-- `index.html`: shared document shell
-- `pages/home.html`: home page content
-- `components/navbar/navbar.html`: site navbar
-- `components/footer/footer.html`: site footer
-- `assets/css/style.css`: layout and theme
-- `assets/js/includes.js`: loads the page content, navbar, and footer
-- `assets/js/app.js`: camera, filters, stickers, strip, download
+- `index.html`: document shell and shared styles/scripts
+- `pages/`: page markup loaded into the shell, including `welcome.html` and the booth in `home.html`
+- `components/`: reusable navbar and footer fragments
+- `assets/images/`: site images
+- `assets/css/`: shared site styles and welcome-screen styles
+- `assets/js/app.js`: app entry point; initializes the feature modules
+- `assets/js/core/`: shared state and DOM helpers
+- `assets/js/data/`: filter, sticker, and strip-color catalogs
+- `assets/js/features/`: controls, camera, photo-strip, and online-room behavior
+- `assets/js/includes.js`: loads the page and component fragments
+- `assets/js/welcome.js`: welcome-screen animation
 
 Plain HTML, CSS and JavaScript. No build step.
 
@@ -37,4 +41,4 @@ Plain HTML, CSS and JavaScript. No build step.
 
 ## Known problem
 
-Online mode connects the two browsers directly. Some school Wi-Fi and phone data block that, so it falls back to a free TURN relay (ExpressTURN, set at the top of the online section in `assets/js/app.js`). The relay login is public in the page source. If someone abuses it, make a new password in the ExpressTURN dashboard and update the file.
+Online mode connects the two browsers directly. Some school Wi-Fi and phone data block that, so it falls back to a free TURN relay (ExpressTURN, configured in `assets/js/features/online.js`). The relay login is public in the page source. If someone abuses it, make a new password in the ExpressTURN dashboard and update the file.
