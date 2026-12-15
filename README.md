@@ -46,5 +46,5 @@ Run the smoke test with `npm i playwright`, `npx playwright install chromium`, t
 
 ## Status
 
-- Done: camera switching, countdown, 3/4/6 photos, vertical, grid and horizontal strips, 82 filters and 211 stickers in categories with search and Surprise me, grain/vignette/date-stamp effects, film and rounded frames, drag and resize stickers, per-photo retakes, PNG and GIF download, phone layout, dark mode, online mode (PeerJS, TURN relay, cheer emoji, QR code for the room link)
+- Done: camera switching, countdown, 3/4/6 photos, vertical, grid and horizontal strips, 100 filters and 277 stickers in categories with search and Surprise me, grain/vignette/date-stamp effects, film and rounded frames, drag and resize stickers, per-photo retakes, PNG and GIF download, phone layout, dark mode, online mode (PeerJS, TURN relay, cheer emoji, QR code for the room link)
 - To do: test online mode on school Wi-Fi and phone data

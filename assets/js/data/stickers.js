@@ -60,6 +60,11 @@ const STICKER_PACKS = {
   Party: ['🎉 Party popper,🎈 Balloon,🎂 Birthday cake,🎁 Gift,🥳 Party face,🪅 Pinata,🍾 Bottle,🎊 Confetti,🎆 Fireworks,🕺 Dancer,💃 Dancer,📸 Camera flash', [['Party', 'party', '#ff7ac8'], ['Cheers', 'cheers', '#fff1b8'], ['Happy birthday', 'hbd', '#bfe3f5']]],
   Season: ['🎄 Christmas tree,☃️ Snowman,❄️ Snowflake,🎅 Santa,🎃 Pumpkin,🍂 Leaves,☀️ Sun,🏖️ Beach,🌸 Spring,🧣 Scarf,🦃 Turkey,🧧 Red envelope', [['Winter', 'winter', '#bfe3f5'], ['Summer', 'summer', '#fff1b8']]],
   Thai: ['🐘 Elephant,🛺 Tuk tuk,🥭 Mango,🪷 Lotus,🙏 Wai,🏝️ Island,🌶️ Chili,🥥 Coconut,🛕 Temple,🧋 Thai tea,🍍 Pineapple,🐟 Fish', [['Hello', 'สวัสดี', '#ffc2e0'], ['Fighting', 'สู้ๆ', '#fff1b8'], ['Cute', 'น่ารัก', '#bfe3f5']]],
+  Unicorn: ['🦄 Unicorn,🧜‍♀️ Mermaid,🐚 Shell,🍩 Donut,🍦 Soft serve,🍧 Shaved ice,🪄 Magic wand,🍨 Ice cream', [['Unicorn', 'unicorn', '#e3d0f7'], ['Magic', 'magic', '#ffc2e0'], ['Slime', 'slime', '#d6efc7']]],
+  Tropical: ['🦩 Flamingo,🍍 Pineapple,🥑 Avocado,🍉 Watermelon,🦙 Llama,🌺 Hibiscus,🍹 Tropical drink,🦜 Parrot,🍋 Lemon,🐠 Fish,🌞 Sun face', [['Aloha', 'aloha', '#fff1b8'], ['Vibes', 'vibes', '#ff7ac8']]],
+  Lens: ['🐶 Puppy,🦌 Deer,🌼 Daisy,🐼 Panda,🐯 Tiger,🦁 Lion,🐵 Monkey,🐷 Piglet,🐨 Koala,🐮 Cow,🌹 Rose,👼 Angel,👻 Ghost', []],
+  Meme: ['💯 One hundred,😂 Tears of joy,👌 OK hand,💅 Nail polish,😎 Cool face,🤷 Shrug,🤡 Clown,🌭 Hot dog,🍕 Pizza,😭 Crying,🙌 Raised hands,👀 Eyes', [['WCW', 'WCW', '#fff1b8'], ['TFW', 'tfw', '#7ad7ff'], ['OFC', 'ofc', '#ffc2e0'], ['GOAT', 'goat', '#d6efc7'], ['Lit', 'lit', '#ff7ac8'], ['Mood', 'mood', '#e3d0f7'], ['Slay', 'slay', '#ff2d95']]],
+  Hype: ['👟 Sneakers,🧢 Cap,🧥 Jacket,⌚ Watch,💰 Money bag,🏀 Basketball,🕶️ Dark shades', [['Drip', 'drip', '#7ad7ff'], ['Flex', 'flex', '#fff1b8'], ['Hype', 'hype', '#39ff14']]],
 };
 const loadedStickerCategories = new Set(['Props', 'Doodle']);
 export const STICKER_CATEGORIES = ['Props', 'Doodle', ...Object.keys(STICKER_PACKS)];
