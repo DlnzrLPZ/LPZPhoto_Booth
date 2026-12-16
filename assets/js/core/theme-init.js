@@ -17,6 +17,7 @@ function setTheme(theme, animate = false) {
   window.dispatchEvent(new Event('themechange'));
 }
 
+window.setTheme = setTheme;
 setTheme(colorScheme.matches ? 'dark' : 'light');
 colorScheme.addEventListener('change', ({ matches }) => {
   setTheme(matches ? 'dark' : 'light', true);

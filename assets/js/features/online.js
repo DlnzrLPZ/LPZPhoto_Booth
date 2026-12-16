@@ -1,4 +1,4 @@
-import { $, animateChange, session } from '../core/state.js';
+import { $, loadScript, say, session } from '../core/state.js';
 import { run, setPhotoCount } from './photos.js';
 import { floatEmoji } from './cheer.js';
 
@@ -7,9 +7,10 @@ const PREFIX = 'lpzbooth-';
 // TURN relay credentials are public in the page source; use a free account dedicated to this site.
 const TURN_USER = '000000002112458803';
 const TURN_PASS = 'yMYz/Rzm1C/4wy3kgfwDEw6yRH8=';
-const ICE_SERVERS = [{ urls: 'stun:free.expressturn.com:3478' }, { urls: 'stun:stun.l.google.com:19302' }];
-if (TURN_USER && TURN_PASS) {
-  ICE_SERVERS.push({
+const ICE_SERVERS = [
+  { urls: 'stun:free.expressturn.com:3478' },
+  { urls: 'stun:stun.l.google.com:19302' },
+  {
     urls: [
       'turn:free.expressturn.com:3478',
       'turn:free.expressturn.com:3478?transport=tcp',
@@ -18,8 +19,8 @@ if (TURN_USER && TURN_PASS) {
     ],
     username: TURN_USER,
     credential: TURN_PASS,
-  });
-}
+  },
+];
 
 const newPeer = (id) => new Peer(id, { config: { iceServers: ICE_SERVERS } });
 
@@ -29,11 +30,7 @@ function trackMediaCall(call) {
   return call;
 }
 
-function setRoomMessage(text) {
-  const message = $('roomMsg');
-  message.textContent = text;
-  animateChange(message);
-}
+const setRoomMessage = (text) => say('roomMsg', text);
 
 function showCode(code) {
   $('code').textContent = code;
@@ -123,21 +120,11 @@ export function joinRoom(code) {
 const roomLink = () => `${location.origin}${location.pathname}?room=${$('code').textContent}`;
 
 // qrcode-generator is vendored and loaded on first use.
-let qrLoaded;
-const loadQr = () =>
-  (qrLoaded ||= new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = 'assets/js/vendor/qrcode.min.js';
-    script.onload = resolve;
-    script.onerror = () => ((qrLoaded = null), reject(new Error('QR failed to load')));
-    document.head.append(script);
-  }));
-
 async function toggleQr() {
   const box = $('qr');
   if (!box.hidden) return (box.hidden = true);
   try {
-    await loadQr();
+    await loadScript('assets/js/vendor/qrcode.min.js');
     const qr = window.qrcode(0, 'M');
     qr.addData(roomLink());
     qr.make();

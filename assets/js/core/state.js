@@ -33,11 +33,33 @@ export function animateChange(element) {
   element.classList.add('changed');
 }
 
-export function setShotText(text) {
-  const shotText = $('shotText');
-  shotText.textContent = text;
-  animateChange(shotText);
+export function say(id, text) {
+  const element = $(id);
+  element.textContent = text;
+  animateChange(element);
 }
+
+export const setShotText = (text) => say('shotText', text);
+
+export function button(className, text, onclick) {
+  const element = document.createElement('button');
+  Object.assign(element, { type: 'button', className, textContent: text, onclick });
+  return element;
+}
+
+// Loads a script once; a failed load can be retried.
+const scripts = {};
+export const loadScript = (src) =>
+  (scripts[src] ||= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () => {
+      delete scripts[src];
+      reject(new Error('Failed to load ' + src));
+    };
+    document.head.append(script);
+  }));
 
 export function press(group, button) {
   group.querySelectorAll('button').forEach((item) => item.setAttribute('aria-pressed', item === button));

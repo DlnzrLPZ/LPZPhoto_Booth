@@ -1,6 +1,6 @@
 import { FILTERS } from '../data/filters.js';
 import { getSticker } from '../data/stickers.js';
-import { $, animateChange, session, state, stampText } from '../core/state.js';
+import { $, say, session, state, stampText } from '../core/state.js';
 
 const video = $('video');
 const remote = $('remote');
@@ -75,10 +75,9 @@ export async function switchCamera() {
     }
     nextStream?.getTracks().forEach((track) => track.stop());
     const message = `Couldn't open the ${nextFacing === 'environment' ? 'rear' : 'front'} camera. Keeping the current camera.`;
-    $('cameraMsg').textContent = message;
+    say('cameraMsg', message);
     $('cameraNotice').textContent = message;
     $('cameraNotice').hidden = false;
-    animateChange($('cameraMsg'));
   } finally {
     session.switchingCamera = false;
     switchCameraButton.disabled = false;

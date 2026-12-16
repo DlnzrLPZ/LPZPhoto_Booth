@@ -1,5 +1,5 @@
 import { inkFor, PHOTO_COUNTS } from '../data/strip.js';
-import { $, animateChange, session, setShotText, sleep, state } from '../core/state.js';
+import { $, button, say, session, setShotText, sleep, state } from '../core/state.js';
 import { capture } from './camera.js';
 
 const takeButton = $('take');
@@ -17,17 +17,13 @@ export function renderStrip() {
     frame.replaceChildren();
     if (shot) {
       frame.append(shot);
-      const retake = document.createElement('button');
-      retake.type = 'button';
-      retake.className = 'frame-retake';
-      retake.textContent = 'Retake';
-      retake.setAttribute('aria-label', `Retake photo ${index + 1}`);
-      retake.disabled = state.busy;
-      retake.onclick = () => {
+      const retake = button('frame-retake', 'Retake', () => {
         if (state.busy) return;
         if (session.conn?.open) session.conn.send({ type: 'retake', timer: state.timer, index });
         run(state.timer, index);
-      };
+      });
+      retake.setAttribute('aria-label', `Retake photo ${index + 1}`);
+      retake.disabled = state.busy;
       frame.append(retake);
     } else {
       frame.textContent = index === state.shots.length ? 'Next photo' : '';
@@ -65,9 +61,7 @@ export async function run(timer, frameIndex = null) {
     }
   } catch {
     completed = false;
-    const cameraMessage = $('cameraMsg');
-    cameraMessage.textContent = 'The photo could not be captured. Check that your camera is still active.';
-    animateChange(cameraMessage);
+    say('cameraMsg', 'The photo could not be captured. Check that your camera is still active.');
   } finally {
     count.hidden = true;
     state.busy = false;
@@ -173,11 +167,7 @@ export function setPhotoCount(count) {
   state.shots = [];
   const strip = $('strip');
   strip.querySelectorAll('.frame').forEach((frame) => frame.remove());
-  for (let index = 0; index < count; index++) {
-    const frame = document.createElement('div');
-    frame.className = 'frame';
-    strip.insertBefore(frame, $('cap'));
-  }
+  for (let index = 0; index < count; index++) strip.insertBefore(Object.assign(document.createElement('div'), { className: 'frame' }), $('cap'));
   takeButton.textContent = `Take ${count} photos`;
   setShotText('Ready');
   renderStrip();

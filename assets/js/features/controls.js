@@ -1,29 +1,25 @@
 import { FILTERS } from '../data/filters.js';
 import { getSticker, getStickersInCategory, STICKER_CATEGORIES } from '../data/stickers.js';
 import { STRIP_COLORS, inkFor } from '../data/strip.js';
-import { $, animateChange, press, session, state, stampText } from '../core/state.js';
+import { $, button, press, say, session, state, stampText } from '../core/state.js';
 import { setPhotoCount } from './photos.js';
 
-function createCategoryTabs(box, host) {
-  const categories = [...new Set([...host.children].map((button) => button.dataset.cat))];
+// Category chips in `box`; `onShow(category)` shows that category's items. Returns show(category).
+function createCategoryTabs(box, categories, onShow) {
+  const chips = new Map(categories.map((category) => [category, button('chip', category, () => show(category))]));
   const show = (category) => {
-    host.dataset.active = category;
-    host.querySelectorAll('[data-cat]').forEach((button) => (button.hidden = button.dataset.cat !== category));
-    press(box, box.querySelector(`[data-c="${category}"]`));
+    onShow(category);
+    press(box, chips.get(category));
   };
-
-  for (const category of categories) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'chip';
-    button.dataset.c = category;
-    button.textContent = category;
-    button.onclick = () => show(category);
-    box.append(button);
-  }
+  box.append(...chips.values());
   show(categories[0]);
   return show;
 }
+
+const showOnly = (host, category) => {
+  host.dataset.active = category;
+  host.querySelectorAll('[data-cat]').forEach((item) => (item.hidden = item.dataset.cat !== category));
+};
 
 function initializeFilters() {
   const video = $('video');
@@ -32,37 +28,33 @@ function initializeFilters() {
   const buttons = [];
 
   for (const [id, [name, effect, category]] of Object.entries(FILTERS)) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'tb';
-    button.dataset.cat = category;
-    button.dataset.name = `${name} ${category}`.toLowerCase();
-    buttons.push(button);
-    button.textContent = name;
-    button.setAttribute('aria-pressed', id === state.filter);
-    button.onclick = () => {
+    const filterButton = button('tb', name, () => {
       state.filter = id;
-      press(filters, button);
+      press(filters, filterButton);
       video.style.filter = remote.style.filter = effect;
-      const filterText = $('filterText');
-      filterText.textContent = 'Filter: ' + name;
-      animateChange(filterText);
-    };
-    filters.append(button);
+      say('filterText', 'Filter: ' + name);
+    });
+    filterButton.dataset.cat = category;
+    filterButton.dataset.name = `${name} ${category}`.toLowerCase();
+    filterButton.setAttribute('aria-pressed', id === state.filter);
+    buttons.push(filterButton);
+    filters.append(filterButton);
   }
-  const show = createCategoryTabs($('filterCats'), filters);
+  const show = createCategoryTabs($('filterCats'), [...new Set(buttons.map((item) => item.dataset.cat))], (category) =>
+    showOnly(filters, category)
+  );
   return {
     search(query) {
       if (!query) return show(filters.dataset.active), 0;
       press($('filterCats'), null);
       let found = 0;
-      for (const button of buttons) found += (button.hidden = !button.dataset.name.includes(query)) ? 0 : 1;
+      for (const item of buttons) found += (item.hidden = !item.dataset.name.includes(query)) ? 0 : 1;
       return found;
     },
     surprise() {
-      const button = buttons[Math.floor(Math.random() * buttons.length)];
-      button.click();
-      show(button.dataset.cat);
+      const item = buttons[Math.floor(Math.random() * buttons.length)];
+      item.click();
+      show(item.dataset.cat);
     },
   };
 }
@@ -72,7 +64,6 @@ function initializeStickers() {
   const categoryBox = $('stickerCats');
   const stickerLayer = $('stickers');
   const sizeInput = $('size');
-  const categoryButtons = new Map();
   const renderedCategories = new Set();
 
   function place(id) {
@@ -147,25 +138,22 @@ function initializeStickers() {
   }
 
   function createStickerButton(id, sticker) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = sticker.raw ? 'ib emo' : 'ib';
-    button.dataset.id = id;
-    button.dataset.cat = sticker.cat;
-    button.dataset.name = `${sticker.label} ${sticker.cat}`.toLowerCase();
-    button.setAttribute('aria-label', sticker.label + ' sticker');
-    button.setAttribute('aria-pressed', 'false');
-    button.innerHTML = `<img src="${sticker.src}" alt="">`;
-    button.onclick = () => {
+    const stickerButton = button(sticker.raw ? 'ib emo' : 'ib', '', () => {
       const enabled = !state.stickers.has(id);
       const image = session.stickerImages[id] || createStickerImage(id);
       enabled ? state.stickers.add(id) : state.stickers.delete(id);
       image.hidden = !enabled;
-      button.setAttribute('aria-pressed', enabled);
+      stickerButton.setAttribute('aria-pressed', enabled);
       if (enabled) select(id);
       else if (session.selectedSticker === id) select(null);
-    };
-    return button;
+    });
+    stickerButton.dataset.id = id;
+    stickerButton.dataset.cat = sticker.cat;
+    stickerButton.dataset.name = `${sticker.label} ${sticker.cat}`.toLowerCase();
+    stickerButton.setAttribute('aria-label', sticker.label + ' sticker');
+    stickerButton.setAttribute('aria-pressed', 'false');
+    stickerButton.innerHTML = `<img src="${sticker.src}" alt="">`;
+    return stickerButton;
   }
 
   function renderCategory(category) {
@@ -176,24 +164,10 @@ function initializeStickers() {
     renderedCategories.add(category);
   }
 
-  function showCategory(category) {
+  const showCategory = createCategoryTabs(categoryBox, STICKER_CATEGORIES, (category) => {
     renderCategory(category);
-    host.dataset.active = category;
-    host.querySelectorAll('button[data-cat]').forEach((button) => (button.hidden = button.dataset.cat !== category));
-    press(categoryBox, categoryButtons.get(category));
-  }
-
-  for (const category of STICKER_CATEGORIES) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'chip';
-    button.dataset.c = category;
-    button.textContent = category;
-    button.onclick = () => showCategory(category);
-    categoryBox.append(button);
-    categoryButtons.set(category, button);
-  }
-  showCategory(STICKER_CATEGORIES[0]);
+    showOnly(host, category);
+  });
 
   // Random size and spot anywhere on the photo, not the sticker's default corner.
   function scatter(id) {
@@ -261,34 +235,36 @@ function initializeQuickTools(filters, stickers) {
   };
 }
 
-function initializeAppearanceControls() {
-  $('timers').onclick = (event) => {
-    const button = event.target.closest('button');
-    if (!button) return;
-    state.timer = Number(button.dataset.timer);
-    press($('timers'), button);
+// Click a [data-<key>] button in #id: apply(value), then mark it pressed unless apply returns false.
+function picker(id, key, apply) {
+  const box = $(id);
+  box.onclick = (event) => {
+    const item = event.target.closest(`[data-${key}]`);
+    if (item && apply(item.dataset[key]) !== false) press(box, item);
   };
+}
+
+function initializeAppearanceControls() {
+  const strip = $('strip');
+  picker('timers', 'timer', (value) => (state.timer = Number(value)));
 
   function setColor(hex) {
     state.color = hex;
-    $('strip').style.setProperty('--bg', hex);
-    $('strip').style.setProperty('--fg', inkFor(hex));
+    strip.style.setProperty('--bg', hex);
+    strip.style.setProperty('--fg', inkFor(hex));
   }
 
   const swatches = $('swatches');
   for (const hex of STRIP_COLORS) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'swatch';
-    button.style.setProperty('--c', hex);
-    button.setAttribute('aria-label', 'Strip color ' + hex);
-    button.setAttribute('aria-pressed', hex === state.color);
-    button.onclick = () => {
+    const swatch = button('swatch', '', () => {
       setColor(hex);
-      press(swatches, button);
+      press(swatches, swatch);
       $('custom').value = hex;
-    };
-    swatches.append(button);
+    });
+    swatch.style.setProperty('--c', hex);
+    swatch.setAttribute('aria-label', 'Strip color ' + hex);
+    swatch.setAttribute('aria-pressed', hex === state.color);
+    swatches.append(swatch);
   }
   $('custom').oninput = (event) => {
     setColor(event.target.value);
@@ -297,48 +273,21 @@ function initializeAppearanceControls() {
   setColor(state.color);
   $('caption').oninput = (event) => ($('cap').textContent = event.target.value);
 
+  // theme-init.js owns the theme, the favicon and the fade; this only labels the button.
   const root = document.documentElement;
-  let themeTransitionTimeout;
-  const showTheme = () => {
-    const theme = root.dataset.theme === 'dark' ? 'dark' : 'light';
-    $('theme').textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
-    $('favicon').href = `assets/images/brand/favicon-${theme}.png`;
-  };
+  const showTheme = () => ($('theme').textContent = root.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode');
   window.addEventListener('themechange', showTheme);
-  $('theme').onclick = () => {
-    root.dataset.themeTransitioning = 'true';
-    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    showTheme();
-    clearTimeout(themeTransitionTimeout);
-    themeTransitionTimeout = setTimeout(() => {
-      delete root.dataset.themeTransitioning;
-    }, 560);
-  };
+  $('theme').onclick = () => window.setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
   showTheme();
 
-  $('frame-picker').addEventListener('click', (event) => {
-    const button = event.target.closest('[data-frame]');
-    if (!button) return;
-    state.frame = button.dataset.frame;
-    for (const frame of ['film', 'round']) $('strip').classList.toggle(frame, state.frame === frame);
-    press($('frame-picker'), button);
+  picker('frame-picker', 'frame', (value) => {
+    state.frame = value;
+    for (const frame of ['film', 'round']) strip.classList.toggle(frame, value === frame);
   });
-
-  $('count-picker').addEventListener('click', (event) => {
-    const button = event.target.closest('[data-count]');
-    if (button && setPhotoCount(button.dataset.count)) press($('count-picker'), button);
-  });
-
-  const strip = $('strip');
-  $('layout-picker').addEventListener('click', (event) => {
-    const button = event.target.closest('[data-layout]');
-    if (!button) return;
-    state.layout = button.dataset.layout;
-    strip.classList.toggle('collage', state.layout === 'collage');
-    strip.classList.toggle('horizontal', state.layout === 'horizontal');
-    $('layout-picker').querySelectorAll('[data-layout]').forEach((item) =>
-      item.setAttribute('aria-pressed', item === button)
-    );
+  picker('count-picker', 'count', setPhotoCount);
+  picker('layout-picker', 'layout', (value) => {
+    state.layout = value;
+    for (const layout of ['collage', 'horizontal']) strip.classList.toggle(layout, value === layout);
   });
 }
 

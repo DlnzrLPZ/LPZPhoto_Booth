@@ -1,4 +1,4 @@
-import { $, session } from '../core/state.js';
+import { $, button, session } from '../core/state.js';
 
 export const CHEERS = ['🎉', '😍', '😜', '👏', '🤞', '🔥'];
 
@@ -16,15 +16,11 @@ export function floatEmoji(emoji) {
 
 export function initializeCheer() {
   for (const emoji of CHEERS) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'ib emo';
-    button.textContent = emoji;
-    button.setAttribute('aria-label', 'Cheer ' + emoji);
-    button.onclick = () => {
+    const cheer = button('ib emo', emoji, () => {
       floatEmoji(emoji);
       if (session.conn?.open) session.conn.send({ type: 'cheer', emoji });
-    };
-    $('cheers').append(button);
+    });
+    cheer.setAttribute('aria-label', 'Cheer ' + emoji);
+    $('cheers').append(cheer);
   }
 }

@@ -2,89 +2,44 @@ import { initializeControls } from './features/controls.js';
 import { startCamera, switchCamera } from './features/camera.js';
 import { initializePhotos } from './features/photos.js';
 import { initializeCheer } from './features/cheer.js';
-import { $, animateChange } from './core/state.js';
+import { $, loadScript, say } from './core/state.js';
 
-const PEER_SCRIPT_URL = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
-let peerScriptPromise;
-let onlineFeaturePromise;
 let onlineFeature;
+let onlineLoading;
 
-function loadPeerJS() {
-  if (window.Peer) return Promise.resolve();
-  if (peerScriptPromise) return peerScriptPromise;
-
-  peerScriptPromise = new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = PEER_SCRIPT_URL;
-    script.onload = () => {
-      if (window.Peer) resolve();
-      else reject(new Error('PeerJS loaded but its browser API was not found.'));
-    };
-    script.onerror = () => reject(new Error('Failed to load PeerJS.'));
-    document.head.append(script);
-  }).catch((error) => {
-    peerScriptPromise = null;
-    throw error;
-  });
-  return peerScriptPromise;
-}
-
-function loadOnlineFeature() {
-  if (onlineFeature) return Promise.resolve(onlineFeature);
-  if (!onlineFeaturePromise) {
-    onlineFeaturePromise = loadPeerJS()
-      .then(() => import('./features/online.js'))
-      .then((feature) => {
-        feature.initializeOnline();
-        onlineFeature = feature;
-        return feature;
-      })
-      .catch((error) => {
-        onlineFeaturePromise = null;
-        throw error;
-      });
-  }
-  return onlineFeaturePromise;
-}
+const loadOnlineFeature = () =>
+  (onlineLoading ||= loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js')
+    .then(() => window.Peer || Promise.reject(new Error('PeerJS loaded but its browser API was not found.')))
+    .then(() => import('./features/online.js'))
+    .then((feature) => {
+      feature.initializeOnline();
+      return (onlineFeature = feature);
+    })
+    .catch((error) => {
+      onlineLoading = null;
+      throw error;
+    }));
 
 function showOnlineLoadError(error) {
   console.error('Failed to load online mode.', error);
-  const message = $('roomMsg');
-  message.textContent = 'Online mode could not be loaded. Check your connection, then switch modes and try again.';
-  animateChange(message);
-}
-
-function setOnlineControlsDisabled(disabled) {
-  $('make').disabled = disabled;
-  $('joinBtn').disabled = disabled;
+  say('roomMsg', 'Online mode could not be loaded. Check your connection, then switch modes and try again.');
 }
 
 function initializeOnlineMode() {
   if (onlineFeature) return Promise.resolve(onlineFeature);
-  setOnlineControlsDisabled(true);
-  const message = $('roomMsg');
-  message.textContent = 'Loading online mode...';
-  animateChange(message);
-
+  $('make').disabled = $('joinBtn').disabled = true;
+  say('roomMsg', 'Loading online mode...');
   return loadOnlineFeature().then((feature) => {
-    setOnlineControlsDisabled(false);
-    message.textContent = 'Make a room and send the code to a friend, or type the code they sent you.';
+    $('make').disabled = $('joinBtn').disabled = false;
+    say('roomMsg', 'Make a room and send the code to a friend, or type the code they sent you.');
     return feature;
   });
-}
-
-function handleModeChange(mode) {
-  if (mode === 'solo') {
-    onlineFeature?.leave();
-    return;
-  }
-  initializeOnlineMode().catch(showOnlineLoadError);
 }
 
 const { setMode } = initializeControls({
   onSwitchCamera: switchCamera,
   onStartCamera: startCamera,
-  onModeChange: handleModeChange,
+  onModeChange: (mode) => (mode === 'solo' ? onlineFeature?.leave() : initializeOnlineMode().catch(showOnlineLoadError)),
 });
 initializePhotos();
 initializeCheer();
