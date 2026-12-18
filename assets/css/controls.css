@@ -12,7 +12,9 @@
 .quiet{color:var(--muted);font-weight:400}
 .size{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
 .size input{width:120px;height:44px;accent-color:var(--accent)}
-.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cats{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.cats::-webkit-scrollbar{display:none}
+.cats .chip{flex:none;scroll-snap-align:start}
 .chip{min-height:36px;padding:0 14px;border:1px solid var(--edge);border-radius:99px;background:none;color:var(--ink);font-size:14px;transition:background 200ms var(--ease),color 200ms var(--ease)}
 .chip[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 #filters,#stickerBtns{flex-basis:100%}

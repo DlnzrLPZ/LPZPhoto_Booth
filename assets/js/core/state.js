@@ -41,6 +41,8 @@ export function setShotText(text) {
 
 export function press(group, button) {
   group.querySelectorAll('button').forEach((item) => item.setAttribute('aria-pressed', item === button));
+  // keep the chosen chip in view inside a sliding row
+  if (button && group.classList.contains('cats')) group.scrollTo({ left: button.offsetLeft - (group.clientWidth - button.offsetWidth) / 2, behavior: 'smooth' });
 }
 
 // digicam-style date stamp, e.g. '26 12 13
