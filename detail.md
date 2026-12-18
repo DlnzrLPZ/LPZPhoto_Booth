@@ -8,12 +8,12 @@ A free website that works like a real-life photo booth. You pick filters and sti
 - The site must be online 24/7.
 - Keep it simple and easy to build.
 
-## Tech choices
+## Built with
 - Hosting: GitHub Pages (free, static site, always on)
 - Camera: browser `getUserMedia`
-- Filters and stickers: HTML `<canvas>`
-- Online connection: PeerJS (WebRTC). The peer ID is the code.
-- Language: plain HTML, CSS, JavaScript
+- Filters and stickers: HTML `<canvas>`, which also draws the strip
+- Online connection: PeerJS (WebRTC). The peer ID is the code. A TURN relay covers networks that block direct connections.
+- Language: plain HTML, CSS, JavaScript, with no build step and no backend
 
 ## Roadmap
 
