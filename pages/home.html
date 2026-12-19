@@ -45,7 +45,8 @@
 
     <div class="row quick">
       <label class="lab" for="search">Search</label>
-      <input id="search" type="search" placeholder="Try grunge, cat, neon" autocomplete="off" maxlength="30">
+      <button class="tb search-toggle" id="searchToggle" type="button" aria-expanded="false" aria-controls="search">Search</button>
+      <input id="search" type="search" aria-label="Search filters and stickers" placeholder="Try grunge, cat, neon" autocomplete="off" maxlength="30">
       <span class="hint" id="searchMsg" role="status"></span>
       <button class="btn line" id="surprise" type="button">Surprise me</button>
       <button class="tb muted" id="clearStickers" type="button">Clear stickers</button>
@@ -88,39 +89,44 @@
 
   <aside class="side" aria-label="Photo strip">
     <div class="meta"><span>Your strip</span><span id="stripCount">0 of 4</span></div>
-    <div class="pick"><span>Layout</span>
-      <div class="layout-picker" id="layout-picker" role="group" aria-label="Photo strip layout">
-      <button class="tb" type="button" data-layout="vertical" aria-pressed="true">Vertical</button>
-      <button class="tb" type="button" data-layout="collage" aria-pressed="false">Grid</button>
-      <button class="tb" type="button" data-layout="horizontal" aria-pressed="false">Horizontal</button>
-    </div>
-    </div>
-    <div class="pick"><span>Photos</span>
-      <div class="layout-picker" id="count-picker" role="group" aria-label="Photos per strip">
-      <button class="tb" type="button" data-count="3" aria-label="3 photos" aria-pressed="false">3</button>
-      <button class="tb" type="button" data-count="4" aria-label="4 photos" aria-pressed="true">4</button>
-      <button class="tb" type="button" data-count="6" aria-label="6 photos" aria-pressed="false">6</button>
-    </div>
-    </div>
-    <div class="pick"><span>Frame</span>
-      <div class="layout-picker" id="frame-picker" role="group" aria-label="Photo strip frame">
-      <button class="tb" type="button" data-frame="plain" aria-pressed="true">Plain</button>
-      <button class="tb" type="button" data-frame="film" aria-pressed="false">Film</button>
-      <button class="tb" type="button" data-frame="round" aria-pressed="false">Rounded</button>
-    </div>
-    </div>
+    <details class="opts">
+      <summary>Strip options</summary>
+      <div class="opts-body">
+        <div class="pick"><span>Layout</span>
+          <div class="layout-picker" id="layout-picker" role="group" aria-label="Photo strip layout">
+            <button class="tb" type="button" data-layout="vertical" aria-pressed="true">Vertical</button>
+            <button class="tb" type="button" data-layout="collage" aria-pressed="false">Grid</button>
+            <button class="tb" type="button" data-layout="horizontal" aria-pressed="false">Horizontal</button>
+          </div>
+        </div>
+        <div class="pick"><span>Photos</span>
+          <div class="layout-picker" id="count-picker" role="group" aria-label="Photos per strip">
+            <button class="tb" type="button" data-count="3" aria-label="3 photos" aria-pressed="false">3</button>
+            <button class="tb" type="button" data-count="4" aria-label="4 photos" aria-pressed="true">4</button>
+            <button class="tb" type="button" data-count="6" aria-label="6 photos" aria-pressed="false">6</button>
+          </div>
+        </div>
+        <div class="pick"><span>Frame</span>
+          <div class="layout-picker" id="frame-picker" role="group" aria-label="Photo strip frame">
+            <button class="tb" type="button" data-frame="plain" aria-pressed="true">Plain</button>
+            <button class="tb" type="button" data-frame="film" aria-pressed="false">Film</button>
+            <button class="tb" type="button" data-frame="round" aria-pressed="false">Rounded</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="caption">Caption</label>
+          <input id="caption" type="text" value="LPZ's Booth 2026" maxlength="40">
+        </div>
+        <div class="colors" id="colors">
+          <span>Strip color</span>
+          <div class="swatches" id="swatches"></div>
+          <button class="tb" id="moreColors" type="button" aria-expanded="false">More</button>
+          <input id="custom" type="color" value="#111111" aria-label="Custom strip color">
+        </div>
+      </div>
+    </details>
     <div class="strip" id="strip">
       <div class="cap" id="cap">LPZ's Booth 2026</div>
-    </div>
-
-    <div class="field">
-      <label for="caption">Caption</label>
-      <input id="caption" type="text" value="LPZ's Booth 2026" maxlength="40">
-    </div>
-    <div class="colors">
-      <span>Strip color</span>
-      <div class="swatches" id="swatches"></div>
-      <input id="custom" type="color" value="#111111" aria-label="Custom strip color">
     </div>
     <div class="actions">
       <button class="btn line" id="download" type="button" disabled>Download strip</button>

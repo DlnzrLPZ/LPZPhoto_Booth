@@ -37,3 +37,11 @@
 .horizontal .cap{flex:1 0 100%}
 .horizontal .frame-retake{display:none}
 .horizontal.film.strip{width:min(100%,340px)}
+
+/* strip options: collapsed by default */
+.opts summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:15px;font-weight:500;cursor:pointer;list-style:none}
+.opts summary::-webkit-details-marker{display:none}
+.opts summary::after{content:"+";color:var(--muted);font-size:20px;font-weight:400}
+.opts[open] summary::after{content:"\2013"}
+.opts-body{display:flex;flex-direction:column;gap:20px;padding-top:20px}
+.colors:not(.open) .swatch.extra:not([aria-pressed="true"]),.colors:not(.open) #custom{display:none}

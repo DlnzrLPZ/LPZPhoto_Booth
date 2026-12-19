@@ -36,3 +36,4 @@
 .panel .found{flex-wrap:wrap;overflow-x:visible}
 .cats .chip,.group>*,.ib{flex:none}
 .meta-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+.search-toggle{display:none}

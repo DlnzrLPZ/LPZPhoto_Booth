@@ -2,6 +2,11 @@
 @media (max-width:640px){
   .wrap{padding-left:16px;padding-right:16px}
   .hero{padding-top:20px;padding-bottom:20px}
+  .hero p,.quick .lab{display:none}
+  .search-toggle{display:inline-block}
+  .quick:not(.open) #search,.quick:not(.open) #searchMsg{display:none}
+  .quick.open #search{order:5;flex-basis:100%;width:100%}
+  .quick.open #searchMsg{order:6}
   h1{font-size:30px}
   .count{font-size:96px}
   .layout{gap:32px}

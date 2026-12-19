@@ -273,6 +273,14 @@ function initializeQuickTools(filters, stickers, showTab) {
     if (query && tab === 'filters' && !foundFilters && foundStickers) showTab('stickers');
     if (query && tab === 'stickers' && !foundStickers && foundFilters) showTab('filters');
   };
+  const quick = document.querySelector('.quick');
+  $('searchToggle').onclick = (event) => {
+    const open = quick.classList.toggle('open');
+    event.currentTarget.setAttribute('aria-expanded', open);
+    if (open) return search.focus();
+    search.value = '';
+    search.oninput();
+  };
   $('clearStickers').onclick = stickers.clear;
   $('surprise').onclick = () => {
     search.value = '';
@@ -300,7 +308,7 @@ function initializeAppearanceControls() {
   for (const hex of STRIP_COLORS) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'swatch';
+    button.className = STRIP_COLORS.indexOf(hex) < 5 ? 'swatch' : 'swatch extra';
     button.style.setProperty('--c', hex);
     button.setAttribute('aria-label', 'Strip color ' + hex);
     button.setAttribute('aria-pressed', hex === state.color);
@@ -311,6 +319,11 @@ function initializeAppearanceControls() {
     };
     swatches.append(button);
   }
+  $('moreColors').onclick = (event) => {
+    const open = $('colors').classList.toggle('open');
+    event.currentTarget.textContent = open ? 'Fewer' : 'More';
+    event.currentTarget.setAttribute('aria-expanded', open);
+  };
   $('custom').oninput = (event) => {
     setColor(event.target.value);
     press(swatches, null);
