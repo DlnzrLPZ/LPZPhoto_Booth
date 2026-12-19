@@ -7,6 +7,8 @@ export const state = {
   color: '#111111',
   layout: 'vertical',
   count: 4,
+  spare: 0,
+  spares: [],
   frame: 'plain',
   effects: new Set(),
   shots: [],

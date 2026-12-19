@@ -1,5 +1,5 @@
 import { $, animateChange, session } from '../core/state.js';
-import { run, setPhotoCount } from './photos.js';
+import { friendAsks, friendReady, run, setPhotoCount, setSpare } from './photos.js';
 import { floatEmoji } from './cheer.js';
 
 const PREFIX = 'lpzbooth-';
@@ -59,8 +59,12 @@ function setConnection(connection) {
   session.conn = connection;
   connection.on('open', () => setRoomMessage('Connected. Either of you can press Take photos.'));
   connection.on('data', (message) => {
+    if (!message || typeof message !== 'object') return;
+    if (message.type === 'ask') friendAsks();
+    if (message.type === 'ready') friendReady();
     if (message.type === 'start') {
       setPhotoCount(message.count);
+      setSpare(message.spare);
       run(message.timer);
     }
     if (message.type === 'cheer') floatEmoji(message.emoji);

@@ -20,4 +20,6 @@
   transition:background-color 520ms cubic-bezier(.22,1,.36,1),color 420ms cubic-bezier(.22,1,.36,1),border-color 480ms cubic-bezier(.22,1,.36,1),box-shadow 480ms cubic-bezier(.22,1,.36,1),filter 420ms cubic-bezier(.22,1,.36,1)
 }
 
+@keyframes drop{from{transform:translateY(-40px);opacity:0}}
+.strip.drop{animation:drop 700ms cubic-bezier(.2,.9,.3,1)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

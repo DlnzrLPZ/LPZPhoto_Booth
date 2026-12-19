@@ -1,8 +1,8 @@
 import { FILTERS } from '../data/filters.js';
 import { getSticker, getStickersInCategory, STICKER_CATEGORIES } from '../data/stickers.js';
-import { STRIP_COLORS, inkFor } from '../data/strip.js';
+import { EMOJI_FRAMES, STRIP_COLORS, inkFor } from '../data/strip.js';
 import { $, animateChange, press, session, state, stampText } from '../core/state.js';
-import { setPhotoCount } from './photos.js';
+import { setPhotoCount, setSpare } from './photos.js';
 
 function createCategoryTabs(box, host) {
   const categories = [...new Set([...host.children].map((button) => button.dataset.cat))];
@@ -372,13 +372,23 @@ function initializeAppearanceControls() {
     const button = event.target.closest('[data-frame]');
     if (!button) return;
     state.frame = button.dataset.frame;
-    for (const frame of ['film', 'round']) $('strip').classList.toggle(frame, state.frame === frame);
+    const emoji = EMOJI_FRAMES[state.frame];
+    const strip = $('strip');
+    strip.classList.toggle('film', state.frame === 'film' || Boolean(emoji));
+    strip.classList.toggle('emoji', Boolean(emoji));
+    strip.classList.toggle('round', state.frame === 'round');
+    if (emoji) strip.style.setProperty('--deco', '"' + Array(40).fill(emoji).join('\\A') + '"');
     press($('frame-picker'), button);
   });
 
   $('count-picker').addEventListener('click', (event) => {
     const button = event.target.closest('[data-count]');
     if (button && setPhotoCount(button.dataset.count)) press($('count-picker'), button);
+  });
+
+  $('spare-picker').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-spare]');
+    if (button) setSpare(button.dataset.spare);
   });
 
   const strip = $('strip');
@@ -397,6 +407,7 @@ function initializeAppearanceControls() {
 function initializeEffects() {
   const stage = $('stage');
   $('fxDate').textContent = stampText();
+  state.effects.add('sound').add('poses');
   $('effects').onclick = (event) => {
     const button = event.target.closest('[data-fx]');
     if (!button) return;

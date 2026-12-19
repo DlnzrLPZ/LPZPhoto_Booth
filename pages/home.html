@@ -29,7 +29,12 @@
       <div class="fx" id="fx"><span id="fxDate"></span></div>
       <div class="stickers" id="stickers"></div>
       <div class="count" id="count" hidden aria-live="assertive"></div>
+      <div class="pose" id="pose" hidden></div>
       <div class="flash" id="flash"></div>
+      <div class="notice ready" id="ready" hidden role="alertdialog" aria-labelledby="readyText">
+        <p id="readyText">Your friend wants to start. Ready?</p>
+        <button class="btn fill" id="readyYes" type="button">I'm ready</button>
+      </div>
       <div class="notice" id="notice" hidden>
         <p id="noticeText"></p>
         <button class="btn line" id="retry" type="button">Try again</button>
@@ -71,6 +76,8 @@
     </div>
     <div class="panel" data-panel="effects" hidden>
       <div class="group" id="effects">
+        <button class="tb" type="button" data-fx="sound" aria-pressed="true">Sound</button>
+        <button class="tb" type="button" data-fx="poses" aria-pressed="true">Pose tips</button>
         <button class="tb" type="button" data-fx="grain" aria-pressed="false">Film grain</button>
         <button class="tb" type="button" data-fx="vignette" aria-pressed="false">Vignette</button>
         <button class="tb" type="button" data-fx="stamp" aria-pressed="false">Date stamp</button>
@@ -90,6 +97,11 @@
 
   <aside class="side" aria-label="Photo strip">
     <div class="meta"><span>Your strip</span><span id="stripCount">0 of 4</span></div>
+    <div class="restore" id="restore" hidden role="status">
+      <span>Restore your last strip?</span>
+      <button class="chip" id="restoreYes" type="button">Restore</button>
+      <button class="chip" id="restoreNo" type="button">Start fresh</button>
+    </div>
     <details class="opts">
       <summary>Strip options</summary>
       <div class="opts-body">
@@ -107,11 +119,20 @@
             <button class="tb" type="button" data-count="6" aria-label="6 photos" aria-pressed="false">6</button>
           </div>
         </div>
+        <div class="pick"><span>Spares</span>
+          <div class="layout-picker" id="spare-picker" role="group" aria-label="Spare photos to choose from">
+            <button class="tb" type="button" data-spare="0" aria-pressed="true">Off</button>
+            <button class="tb" type="button" data-spare="2" aria-pressed="false">+2</button>
+          </div>
+        </div>
         <div class="pick"><span>Frame</span>
           <div class="layout-picker" id="frame-picker" role="group" aria-label="Photo strip frame">
             <button class="tb" type="button" data-frame="plain" aria-pressed="true">Plain</button>
             <button class="tb" type="button" data-frame="film" aria-pressed="false">Film</button>
             <button class="tb" type="button" data-frame="round" aria-pressed="false">Rounded</button>
+            <button class="tb" type="button" data-frame="hearts" aria-label="Hearts frame" aria-pressed="false">&#x1F496;</button>
+            <button class="tb" type="button" data-frame="stars" aria-label="Stars frame" aria-pressed="false">&#x2B50;</button>
+            <button class="tb" type="button" data-frame="party" aria-label="Party frame" aria-pressed="false">&#x1F389;</button>
           </div>
         </div>
         <div class="field">
@@ -126,6 +147,10 @@
         </div>
       </div>
     </details>
+    <div class="spares" id="spares" hidden>
+      <span>Spare shots. Tap one, then tap a photo to swap.</span>
+      <div class="spare-list"></div>
+    </div>
     <div class="strip" id="strip">
       <div class="cap" id="cap">LPZ's Booth 2026</div>
     </div>

@@ -40,3 +40,5 @@ video{display:block;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)
 @keyframes float{to{transform:translateY(-220px) scale(1.3);opacity:0}}
 .qr{width:180px;margin:8px 0;padding:8px;background:#fff;border-radius:4px}
 .qr svg{display:block;width:100%;height:auto}
+.pose{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:22px;font-weight:600;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.65);pointer-events:none}
+.ready{align-items:center;text-align:center;background:rgba(0,0,0,.6);color:#fff}

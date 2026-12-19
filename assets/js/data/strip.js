@@ -6,3 +6,8 @@ export function inkFor(hex) {
   const [red, green, blue] = [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
   return red * 0.299 + green * 0.587 + blue * 0.114 > 150 ? '#111111' : '#ffffff';
 }
+
+// One tip per shot, like the four-frame story of a real booth.
+export const POSES = ['Polite smile', 'Giggle', 'Silly pose', 'Pure chaos', 'Wink', 'Cool', 'Surprise', 'Big hug'];
+// Emoji frames reuse the film layout: the emoji run down both sides.
+export const EMOJI_FRAMES = { hearts: '\u{1F496}', stars: '\u2B50', party: '\u{1F389}' };

@@ -34,3 +34,14 @@
   .frame-retake{opacity:1;min-height:44px;padding:0 12px}
   .collage .frame-retake{min-height:44px;padding:0 10px}
 }
+/* big camera on phone: edge to edge, and it stays on screen while you pick filters */
+@media (max-width:640px){
+  .stage{margin-inline:-16px}
+}
+@media (max-width:640px) and (min-height:640px){
+  .stage{position:sticky;top:0;z-index:4}
+}
+/* very narrow phones: keep the tab row and Themes button inside the screen */
+@media (max-width:360px){
+  .tabs{gap:12px}
+}
