@@ -26,3 +26,13 @@
 #search{width:200px;min-height:44px;padding:0 12px;border:1px solid var(--edge);border-radius:4px;background:var(--surface);color:var(--ink);font-size:16px}
 #cheers .ib{font-size:22px;line-height:1;padding:0}
 [data-theme="dark"] .ib:not(.emo) img{filter:invert(1)}
+
+/* tabs: one panel at a time, each a single scrolling row */
+.tabs{display:flex;gap:28px;border-top:1px solid var(--line);padding-top:4px}
+.panel{display:grid;gap:10px;padding:10px 0 14px}
+.panel[hidden]{display:none}
+.panel .cats,.panel .group{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.panel .cats::-webkit-scrollbar,.panel .group::-webkit-scrollbar{display:none}
+.panel .found{flex-wrap:wrap;overflow-x:visible}
+.cats .chip,.group>*,.ib{flex:none}
+.meta-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}

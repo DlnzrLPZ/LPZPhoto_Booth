@@ -244,13 +244,34 @@ function initializeStickers() {
   };
 }
 
-function initializeQuickTools(filters, stickers) {
+function initializeTabs() {
+  const tabs = $('tabs');
+  const show = (name) => {
+    tabs.dataset.active = name;
+    press(tabs, tabs.querySelector(`[data-tab="${name}"]`));
+    document.querySelectorAll('[data-panel]').forEach((panel) => (panel.hidden = panel.dataset.panel !== name));
+  };
+  tabs.onclick = (event) => {
+    const button = event.target.closest('[data-tab]');
+    if (button) show(button.dataset.tab);
+  };
+  show('filters');
+  return show;
+}
+
+function initializeQuickTools(filters, stickers, showTab) {
   const search = $('search');
   search.oninput = () => {
     const query = search.value.trim().toLowerCase();
     const foundFilters = filters.search(query);
     const foundStickers = stickers.search(query);
     $('searchMsg').textContent = query ? `${foundFilters} filters, ${foundStickers} stickers` : '';
+    // search results wrap so you can see them all; the normal view is one scrolling row
+    for (const id of ['filters', 'stickerBtns']) $(id).classList.toggle('found', Boolean(query));
+    // jump to the tab that has results, unless you are on Effects
+    const tab = $('tabs').dataset.active;
+    if (query && tab === 'filters' && !foundFilters && foundStickers) showTab('stickers');
+    if (query && tab === 'stickers' && !foundStickers && foundFilters) showTab('filters');
   };
   $('clearStickers').onclick = stickers.clear;
   $('surprise').onclick = () => {
@@ -376,7 +397,7 @@ function initializeModeControls(onModeChange) {
 export function initializeControls({ onSwitchCamera, onStartCamera, onModeChange = () => {} }) {
   const filters = initializeFilters();
   const stickers = initializeStickers();
-  initializeQuickTools(filters, stickers);
+  initializeQuickTools(filters, stickers, initializeTabs());
   initializeEffects();
   initializeAppearanceControls();
   $('switchCamera').onclick = onSwitchCamera;

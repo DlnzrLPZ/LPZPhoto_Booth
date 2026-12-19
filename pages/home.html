@@ -48,18 +48,26 @@
       <input id="search" type="search" placeholder="Try grunge, cat, neon" autocomplete="off" maxlength="30">
       <span class="hint" id="searchMsg" role="status"></span>
       <button class="btn line" id="surprise" type="button">Surprise me</button>
-      <button class="btn line" id="clearStickers" type="button">Clear stickers</button>
+      <button class="tb muted" id="clearStickers" type="button">Clear stickers</button>
     </div>
-    <div class="row"><span class="lab">Filter</span><div class="cats" id="filterCats"></div><div class="group" id="filters"></div></div>
-    <div class="row">
-      <span class="lab">Stickers</span>
+    <div class="tabs" id="tabs" role="group" aria-label="Controls">
+      <button class="tb" type="button" data-tab="filters" aria-pressed="true">Filters</button>
+      <button class="tb" type="button" data-tab="stickers" aria-pressed="false">Stickers</button>
+      <button class="tb" type="button" data-tab="effects" aria-pressed="false">Effects</button>
+    </div>
+    <div class="panel" data-panel="filters">
+      <div class="cats" id="filterCats"></div>
+      <div class="group" id="filters"></div>
+    </div>
+    <div class="panel" data-panel="stickers" hidden>
       <div class="cats" id="stickerCats"></div>
       <div class="group tight" id="stickerBtns"></div>
-      <div class="size"><label for="size">Size</label><input id="size" type="range" min="8" max="50" value="30" disabled></div>
-      <span class="hint">Drag a sticker on the photo to move it.</span>
+      <div class="meta-row">
+        <div class="size"><label for="size">Size</label><input id="size" type="range" min="8" max="50" value="30" disabled></div>
+        <span class="hint">Drag a sticker on the photo to move it.</span>
+      </div>
     </div>
-    <div class="row">
-      <span class="lab">Effects</span>
+    <div class="panel" data-panel="effects" hidden>
       <div class="group" id="effects">
         <button class="tb" type="button" data-fx="grain" aria-pressed="false">Film grain</button>
         <button class="tb" type="button" data-fx="vignette" aria-pressed="false">Vignette</button>
