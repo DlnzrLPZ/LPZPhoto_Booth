@@ -13,8 +13,8 @@
   .lab{width:100%}
   .cats{gap:8px}
   .chip{min-height:44px}
-  #filters{gap:0 16px;flex-wrap:nowrap;overflow-x:auto;max-width:100%}
   .timer .lab{width:auto}
+  .row.between{position:sticky;bottom:0;z-index:5;background:var(--bg);padding-bottom:calc(14px + env(safe-area-inset-bottom))}
   .tb{flex:none}
   .group.tight .ib{flex:none}
   .status{justify-content:flex-start}

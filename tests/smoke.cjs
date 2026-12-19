@@ -83,6 +83,7 @@ const check = (ok, name, detail = '') => {
   }
 
   await takeAndCheck(3, 'vertical');
+  await page.click('#tabs [data-tab="effects"]');
   await page.click('#effects [data-fx="grain"]');
   await page.click('#frame-picker [data-frame="film"]');
   await takeAndCheck(4, 'horizontal');
