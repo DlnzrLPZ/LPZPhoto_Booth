@@ -14,7 +14,7 @@
 .size input{width:120px;height:44px;accent-color:var(--accent)}
 .cats{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-height:36px;padding:0 14px;border:1px solid var(--edge);border-radius:99px;background:none;color:var(--ink);font-size:14px;transition:background 200ms var(--ease),color 200ms var(--ease)}
-.chip[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.chip[aria-pressed="true"],.search-toggle[aria-expanded="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 #filters,#stickerBtns{flex-basis:100%}
 .hint{font-size:14px;color:var(--muted)}
 .ib{width:44px;height:44px;padding:9px;border:1px solid var(--edge);border-radius:4px;background:var(--surface)}
