@@ -1,5 +1,5 @@
-import { inkFor, PHOTO_COUNTS } from '../data/strip.js';
-import { $, animateChange, session, setShotText, sleep, state } from '../core/state.js';
+import { EMOJI_FRAMES, inkFor, PHOTO_COUNTS, POSES } from '../data/strip.js';
+import { $, animateChange, press, session, setShotText, sleep, state, stampText } from '../core/state.js';
 import { capture } from './camera.js';
 import { beep } from './sound.js';
 import { forgetStrip, keepStrip, readStrip, restoreStrip } from './keep.js';
@@ -10,6 +10,8 @@ const resetButton = $('reset');
 const gifButton = $('gif');
 const count = $('count');
 const flash = $('flash');
+const pose = $('pose');
+let pickedSpare = null; // spare shot waiting to be swapped into the strip
 
 export function renderStrip() {
   const frames = $('strip').querySelectorAll('.frame');
@@ -17,8 +19,16 @@ export function renderStrip() {
     const shot = state.shots[index];
     frame.classList.toggle('full', Boolean(shot));
     frame.replaceChildren();
+    frame.onclick = null;
     if (shot) {
       frame.append(shot);
+      frame.onclick = (event) => {
+        if (pickedSpare === null || state.busy || event.target.closest('.frame-retake')) return;
+        [state.shots[index], state.spares[pickedSpare]] = [state.spares[pickedSpare], state.shots[index]];
+        pickedSpare = null;
+        renderStrip();
+        keepStrip();
+      };
       const retake = document.createElement('button');
       retake.type = 'button';
       retake.className = 'frame-retake';
@@ -35,6 +45,22 @@ export function renderStrip() {
       frame.textContent = index === state.shots.length ? 'Next photo' : '';
     }
   });
+  $('strip').classList.toggle('swapping', pickedSpare !== null);
+  const tray = $('spares');
+  tray.hidden = !state.spares.length || state.busy;
+  tray.querySelector('.spare-list').replaceChildren(...state.spares.map((shot, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'spare';
+    button.setAttribute('aria-label', `Spare photo ${index + 1}`);
+    button.setAttribute('aria-pressed', pickedSpare === index);
+    button.onclick = () => {
+      pickedSpare = pickedSpare === index ? null : index;
+      renderStrip();
+    };
+    button.append(shot);
+    return button;
+  }));
   $('stripCount').textContent = `${state.shots.length} of ${state.count}`;
   downloadButton.disabled = resetButton.disabled = state.busy || state.shots.length === 0;
   gifButton.disabled = state.busy || state.shots.length < 2;
@@ -44,15 +70,25 @@ export async function run(timer, frameIndex = null) {
   if (state.busy) return;
   if (frameIndex !== null && (!Number.isInteger(frameIndex) || !state.shots[frameIndex])) return;
   timer = [3, 5].includes(Number(timer)) ? Number(timer) : 3;
+  stopWaiting();
   state.busy = true;
-  if (frameIndex === null) state.shots = [];
+  if (frameIndex === null) {
+    state.shots = [];
+    state.spares = [];
+  }
+  pickedSpare = null;
   takeButton.disabled = true;
   renderStrip();
-  const indexes = frameIndex === null ? Array.from({ length: state.count }, (_, index) => index) : [frameIndex];
+  const total = frameIndex === null ? state.count + state.spare : state.count;
+  const indexes = frameIndex === null ? Array.from({ length: total }, (_, index) => index) : [frameIndex];
   let completed = true;
   try {
     for (const index of indexes) {
-      setShotText(`${frameIndex === null ? 'Photo' : 'Retaking photo'} ${index + 1} of ${state.count}`);
+      setShotText(`${frameIndex === null ? 'Photo' : 'Retaking photo'} ${index + 1} of ${total}`);
+      if (state.effects.has('poses')) {
+        pose.textContent = POSES[index % POSES.length];
+        pose.hidden = false;
+      }
       for (let remaining = timer; remaining > 0; remaining--) {
         count.textContent = remaining;
         count.hidden = false;
@@ -60,7 +96,10 @@ export async function run(timer, frameIndex = null) {
         await sleep(1000);
       }
       count.hidden = true;
-      state.shots[index] = capture();
+      pose.hidden = true;
+      const shot = capture();
+      if (index < state.count) state.shots[index] = shot;
+      else state.spares[index - state.count] = shot;
       beep(1320, 160);
       renderStrip();
       keepStrip();
@@ -75,18 +114,65 @@ export async function run(timer, frameIndex = null) {
     animateChange(cameraMessage);
   } finally {
     count.hidden = true;
+    pose.hidden = true;
     state.busy = false;
     takeButton.disabled = !session.stream;
     setShotText(completed ? (frameIndex === null ? 'Done' : `Photo ${frameIndex + 1} retaken`) : 'Capture failed');
     renderStrip();
+    if (completed && frameIndex === null) {
+      const strip = $('strip');
+      strip.classList.remove('drop');
+      void strip.offsetWidth;
+      strip.classList.add('drop');
+    }
   }
+}
+
+// Online: the one who presses Take asks first, and both start when the friend taps Ready.
+let waiting = null;
+let askTimer = null;
+
+function stopWaiting() {
+  clearTimeout(waiting);
+  clearTimeout(askTimer);
+  waiting = askTimer = null;
+  $('ready').hidden = true;
+}
+
+function startNow() {
+  if (session.conn?.open) session.conn.send({ type: 'start', timer: state.timer, count: state.count, spare: state.spare });
+  run(state.timer);
+}
+
+function askFriend() {
+  session.conn.send({ type: 'ask' });
+  takeButton.disabled = true;
+  setShotText('Waiting for your friend...');
+  waiting = setTimeout(() => {
+    waiting = null;
+    takeButton.disabled = state.busy || !session.stream;
+    setShotText('Friend did not answer');
+  }, 20000);
+}
+
+export function friendAsks() {
+  if (state.busy) return;
+  if (waiting) return startNow(); // both pressed Take at once
+  $('ready').hidden = false;
+  clearTimeout(askTimer);
+  askTimer = setTimeout(() => ($('ready').hidden = true), 20000);
+}
+
+export function friendReady() {
+  if (waiting) startNow();
 }
 
 function downloadStrip() {
   const padding = 40;
   const gap = 20;
   const captionHeight = 90;
-  const side = state.frame === 'film' ? padding + 34 : padding;
+  const sided = state.frame === 'film' || state.frame in EMOJI_FRAMES;
+  const side = sided ? padding + 34 : padding;
   const count = state.shots.length;
   const columns = state.layout === 'collage' ? 2 : state.layout === 'horizontal' ? count : 1;
   const rows = Math.ceil(count / columns);
@@ -111,6 +197,15 @@ function downloadStrip() {
       context.fill();
     }
     context.globalAlpha = 1;
+  } else if (EMOJI_FRAMES[state.frame]) {
+    context.font = '22px sans-serif';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    for (let y = 22; y < height - captionHeight; y += 44) {
+      context.fillText(EMOJI_FRAMES[state.frame], 25, y + 13);
+      context.fillText(EMOJI_FRAMES[state.frame], width - 25, y + 13);
+    }
+    context.textBaseline = 'alphabetic';
   }
   state.shots.forEach((shot, index) => {
     const x = side + (index % columns) * (frameWidth + gap);
@@ -128,6 +223,10 @@ function downloadStrip() {
   context.font = "500 28px 'Schibsted Grotesk', system-ui, sans-serif";
   context.textAlign = 'center';
   context.fillText($('caption').value, width / 2, height - captionHeight / 2 + 4, width - padding * 2);
+  context.font = "400 18px 'Schibsted Grotesk', system-ui, sans-serif";
+  context.globalAlpha = 0.6;
+  context.fillText(stampText(), width / 2, height - 14);
+  context.globalAlpha = 1;
   canvas.toBlob((blob) => save(blob, state.layout === 'vertical' ? 'photo-strip.png' : `photo-${state.layout}.png`));
 }
 
@@ -176,6 +275,9 @@ export function setPhotoCount(count) {
   if (!PHOTO_COUNTS.includes(count) || state.busy) return false;
   state.count = count;
   state.shots = [];
+  state.spares = [];
+  pickedSpare = null;
+  press($('count-picker'), $('count-picker').querySelector(`[data-count="${count}"]`));
   const strip = $('strip');
   strip.querySelectorAll('.frame').forEach((frame) => frame.remove());
   for (let index = 0; index < count; index++) {
@@ -189,13 +291,25 @@ export function setPhotoCount(count) {
   return true;
 }
 
+export function setSpare(spare) {
+  spare = Number(spare);
+  if (![0, 2].includes(spare) || state.busy) return false;
+  state.spare = spare;
+  press($('spare-picker'), $('spare-picker').querySelector(`[data-spare="${spare}"]`));
+  return true;
+}
+
 export function initializePhotos() {
-  takeButton.onclick = () => {
-    if (session.conn?.open) session.conn.send({ type: 'start', timer: state.timer, count: state.count });
-    run(state.timer);
+  $('cap').dataset.date = stampText();
+  takeButton.onclick = () => (session.conn?.open ? askFriend() : startNow());
+  $('readyYes').onclick = () => {
+    stopWaiting();
+    session.conn?.send({ type: 'ready' });
   };
   resetButton.onclick = () => {
     state.shots = [];
+    state.spares = [];
+    pickedSpare = null;
     forgetStrip();
     setShotText('Ready');
     renderStrip();

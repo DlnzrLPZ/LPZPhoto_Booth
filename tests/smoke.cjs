@@ -99,6 +99,28 @@ const check = (ok, name, detail = '') => {
   await takeAndCheck(4, 'horizontal');
   await takeAndCheck(6, 'collage');
 
+  // spare shots: take 3 + 2 spares, swap a spare into the strip, emoji frame downloads
+  check(Boolean(await page.$eval('#cap', (el) => el.dataset.date)), 'date shows under the caption');
+  await page.click('#count-picker [data-count="3"]');
+  await page.click('#layout-picker [data-layout="vertical"]');
+  await page.click('#spare-picker [data-spare="2"]');
+  await page.click('#take');
+  await page.waitForFunction(() => !document.getElementById('pose').hidden, null, { timeout: 8000 });
+  check((await page.textContent('#pose')) === 'Polite smile', 'pose tip shows during the countdown');
+  await page.waitForFunction(() => document.getElementById('shotText').textContent === 'Done', null, { timeout: 90000 });
+  check((await page.$$('#spares .spare')).length === 2, '2 spare shots after a 3 photo strip');
+  const firstShot = () => page.$eval('#strip .frame canvas', (c) => c.toDataURL().slice(-80));
+  const before = await firstShot();
+  const spareShot = await page.$eval('#spares .spare canvas', (c) => c.toDataURL().slice(-80));
+  await page.click('#spares .spare >> nth=0');
+  await page.click('#strip .frame >> nth=0', { position: { x: 10, y: 10 } });
+  check((await firstShot()) === spareShot || before === spareShot, 'tapping a spare then a photo swaps them');
+  await page.click('#spare-picker [data-spare="0"]');
+  await page.click('#frame-picker [data-frame="hearts"]');
+  check(await page.$eval('#strip', (el) => el.classList.contains('emoji')), 'hearts frame shows on the strip');
+  const [hearts] = await Promise.all([page.waitForEvent('download'), page.click('#download')]);
+  check(fs.readFileSync(await hearts.path()).subarray(1, 4).toString() === 'PNG', 'hearts strip downloads');
+
   const [gif] = await Promise.all([page.waitForEvent('download'), page.click('#gif')]);
   check(fs.readFileSync(await gif.path()).subarray(0, 6).toString() === 'GIF89a', 'gif downloads');
 

@@ -41,3 +41,7 @@
 @media (max-width:640px) and (min-height:640px){
   .stage{position:sticky;top:0;z-index:4}
 }
+/* very narrow phones: keep the tab row and Themes button inside the screen */
+@media (max-width:360px){
+  .tabs{gap:12px}
+}

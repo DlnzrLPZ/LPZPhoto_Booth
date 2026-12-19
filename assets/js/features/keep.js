@@ -1,10 +1,10 @@
-import { PHOTO_COUNTS } from '../data/strip.js';
+import { EMOJI_FRAMES, PHOTO_COUNTS } from '../data/strip.js';
 import { $, state } from '../core/state.js';
 
 // Last strip lives in sessionStorage: survives refresh, gone when the tab closes.
 const KEY = 'lpz-strip';
 const LAYOUTS = ['vertical', 'collage', 'horizontal'];
-const FRAMES = ['plain', 'film', 'round'];
+const FRAMES = ['plain', 'film', 'round', ...Object.keys(EMOJI_FRAMES)];
 const cache = new WeakMap();
 
 function jpeg(canvas) {
