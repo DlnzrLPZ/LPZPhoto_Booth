@@ -84,6 +84,14 @@ const check = (ok, name, detail = '') => {
     return png;
   }
 
+  await page.click('.opts summary');
+  const swatches = () => page.$$eval('#swatches .swatch', (items) => items.filter((item) => item.offsetParent).length);
+  const fewColors = await swatches();
+  check(fewColors === 5, 'strip colors collapsed to 5', String(fewColors));
+  await page.click('#moreColors');
+  const allColors = await swatches();
+  check(allColors === 14, 'More shows all 14 colors', String(allColors));
+
   await takeAndCheck(3, 'vertical');
   await page.click('#tabs [data-tab="effects"]');
   await page.click('#effects [data-fx="grain"]');

@@ -78,7 +78,7 @@ assets/
     core/             shared state and helpers, theme setup
     data/             filters.js, stickers.js, strip.js (all the catalog data)
     features/         camera, controls, photos (strip, download, GIF), cheer, online
-    vendor/           small MIT libraries (QR code, GIF encoder), loaded when first used
+    vendor/           small MIT libraries (QR code, GIF encoder, PeerJS), loaded when first used
 docs/banner.jpeg      README banner
 tests/smoke.cjs       browser smoke test, also run by .github/workflows/smoke.yml
 ```
