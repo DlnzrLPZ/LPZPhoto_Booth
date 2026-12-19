@@ -4,7 +4,7 @@ import { initializePhotos } from './features/photos.js';
 import { initializeCheer } from './features/cheer.js';
 import { $, animateChange } from './core/state.js';
 
-const PEER_SCRIPT_URL = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+const PEER_SCRIPT_URL = 'assets/js/vendor/peerjs.min.js';
 let peerScriptPromise;
 let onlineFeaturePromise;
 let onlineFeature;

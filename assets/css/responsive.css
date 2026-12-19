@@ -15,7 +15,7 @@
   .chip{min-height:44px}
   .timer .lab{width:auto}
   .row.between{position:sticky;bottom:0;z-index:5;background:var(--bg);padding-bottom:calc(14px + env(safe-area-inset-bottom))}
-  .tb{flex:none}
+  .tb{flex:none;min-width:44px}
   .group.tight .ib{flex:none}
   .status{justify-content:flex-start}
   .camera-switch{margin-left:auto}
