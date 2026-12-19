@@ -37,3 +37,11 @@
 .cats .chip,.group>*,.ib{flex:none}
 .meta-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
 .search-toggle{display:none}
+
+/* one chip row by default: tabs are underlined, everything you pick is a chip */
+.panel .tb,.timer .tb,[data-timer]{min-height:36px;padding:0 14px;border:1px solid var(--edge);border-radius:99px;font-size:14px;font-weight:400}
+.panel .tb[aria-pressed="true"],[data-timer][aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.panel .tb[hidden]{display:none}
+.cat-toggle{margin-left:auto;align-self:center}
+.cat-toggle[hidden]{display:none}
+.tabs:not(.cats-open)~.panel .cats{display:none}

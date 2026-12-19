@@ -250,7 +250,24 @@ function initializeTabs() {
     tabs.dataset.active = name;
     press(tabs, tabs.querySelector(`[data-tab="${name}"]`));
     document.querySelectorAll('[data-panel]').forEach((panel) => (panel.hidden = panel.dataset.panel !== name));
+    const toggle = $('catToggle');
+    toggle.hidden = name === 'effects';
+    toggle.textContent = name === 'stickers' ? 'Packs' : 'Themes';
   };
+  const toggle = $('catToggle');
+  toggle.onclick = () => {
+    const open = tabs.classList.toggle('cats-open');
+    toggle.setAttribute('aria-expanded', open);
+    toggle.setAttribute('aria-pressed', open);
+  };
+  // picking a theme or pack closes the list again
+  document.querySelectorAll('.panel .cats').forEach((box) =>
+    box.addEventListener('click', (event) => {
+      if (!event.target.closest('.chip')) return;
+      tabs.classList.remove('cats-open');
+      toggle.setAttribute('aria-expanded', false);
+      toggle.setAttribute('aria-pressed', false);
+    }));
   tabs.onclick = (event) => {
     const button = event.target.closest('[data-tab]');
     if (button) show(button.dataset.tab);
@@ -265,6 +282,7 @@ function initializeQuickTools(filters, stickers, showTab) {
     const query = search.value.trim().toLowerCase();
     const foundFilters = filters.search(query);
     const foundStickers = stickers.search(query);
+    document.getElementById('tabs').classList.remove('cats-open');
     $('searchMsg').textContent = query ? `${foundFilters} filters, ${foundStickers} stickers` : '';
     // search results wrap so you can see them all; the normal view is one scrolling row
     for (const id of ['filters', 'stickerBtns']) $(id).classList.toggle('found', Boolean(query));
