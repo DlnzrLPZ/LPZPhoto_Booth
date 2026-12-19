@@ -397,6 +397,7 @@ function initializeAppearanceControls() {
 function initializeEffects() {
   const stage = $('stage');
   $('fxDate').textContent = stampText();
+  state.effects.add('sound');
   $('effects').onclick = (event) => {
     const button = event.target.closest('[data-fx]');
     if (!button) return;

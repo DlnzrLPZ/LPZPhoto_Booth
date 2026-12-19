@@ -45,3 +45,7 @@
 .opts[open] summary::after{content:"\2013"}
 .opts-body{display:flex;flex-direction:column;gap:20px;padding-top:20px}
 .colors:not(.open) .swatch.extra:not([aria-pressed="true"]),.colors:not(.open) #custom{display:none}
+
+.restore{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.restore[hidden]{display:none}
+.restore span{flex:1 1 100%;color:var(--muted)}

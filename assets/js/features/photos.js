@@ -1,6 +1,8 @@
 import { inkFor, PHOTO_COUNTS } from '../data/strip.js';
 import { $, animateChange, session, setShotText, sleep, state } from '../core/state.js';
 import { capture } from './camera.js';
+import { beep } from './sound.js';
+import { forgetStrip, keepStrip, readStrip, restoreStrip } from './keep.js';
 
 const takeButton = $('take');
 const downloadButton = $('download');
@@ -54,11 +56,14 @@ export async function run(timer, frameIndex = null) {
       for (let remaining = timer; remaining > 0; remaining--) {
         count.textContent = remaining;
         count.hidden = false;
+        beep(660);
         await sleep(1000);
       }
       count.hidden = true;
       state.shots[index] = capture();
+      beep(1320, 160);
       renderStrip();
+      keepStrip();
       flash.classList.add('on');
       requestAnimationFrame(() => requestAnimationFrame(() => flash.classList.remove('on')));
       await sleep(320);
@@ -191,10 +196,39 @@ export function initializePhotos() {
   };
   resetButton.onclick = () => {
     state.shots = [];
+    forgetStrip();
     setShotText('Ready');
     renderStrip();
   };
   downloadButton.onclick = downloadStrip;
   gifButton.onclick = downloadGif;
   setPhotoCount(state.count);
+  initializeRestore();
+}
+
+// Refresh keeps the last strip; closing the tab clears it.
+function initializeRestore() {
+  addEventListener('pagehide', keepStrip);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && keepStrip());
+  const saved = readStrip();
+  const bar = $('restore');
+  if (!saved) return;
+  bar.hidden = false;
+  const close = () => (bar.hidden = true);
+  takeButton.addEventListener('click', close);
+  $('restoreNo').onclick = () => {
+    forgetStrip();
+    close();
+  };
+  $('restoreYes').onclick = async () => {
+    try {
+      const shots = await restoreStrip(saved);
+      state.shots = shots;
+      renderStrip();
+      close();
+    } catch {
+      forgetStrip();
+      close();
+    }
+  };
 }

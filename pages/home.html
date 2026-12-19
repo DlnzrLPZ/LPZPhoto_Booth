@@ -71,6 +71,7 @@
     </div>
     <div class="panel" data-panel="effects" hidden>
       <div class="group" id="effects">
+        <button class="tb" type="button" data-fx="sound" aria-pressed="true">Sound</button>
         <button class="tb" type="button" data-fx="grain" aria-pressed="false">Film grain</button>
         <button class="tb" type="button" data-fx="vignette" aria-pressed="false">Vignette</button>
         <button class="tb" type="button" data-fx="stamp" aria-pressed="false">Date stamp</button>
@@ -90,6 +91,11 @@
 
   <aside class="side" aria-label="Photo strip">
     <div class="meta"><span>Your strip</span><span id="stripCount">0 of 4</span></div>
+    <div class="restore" id="restore" hidden role="status">
+      <span>Restore your last strip?</span>
+      <button class="chip" id="restoreYes" type="button">Restore</button>
+      <button class="chip" id="restoreNo" type="button">Start fresh</button>
+    </div>
     <details class="opts">
       <summary>Strip options</summary>
       <div class="opts-body">
