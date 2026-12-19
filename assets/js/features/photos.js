@@ -131,7 +131,7 @@ function save(blob, name) {
   anchor.href = URL.createObjectURL(blob);
   anchor.download = name;
   anchor.click();
-  URL.revokeObjectURL(anchor.href);
+  setTimeout(() => URL.revokeObjectURL(anchor.href), 10000);
 }
 
 // Ping-pong GIF of the shots (1-2-3-4-3-2), made in the browser with gifenc.

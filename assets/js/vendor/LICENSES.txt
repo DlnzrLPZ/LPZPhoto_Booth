@@ -1,3 +1,4 @@
 qrcode.min.js: qrcode-generator 1.4.4 (MIT, Kazuhiko Arase), minified with terser
 gifenc.esm.js: gifenc 1.0.3 (MIT, Matt DesLauriers)
 Both are loaded only when the QR code or GIF button is first used.
+peerjs.min.js: PeerJS 1.5.4 (MIT, Michelle Bu and Eric Zhang). Loaded only when Online mode is opened.

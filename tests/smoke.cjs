@@ -50,6 +50,8 @@ const check = (ok, name, detail = '') => {
   check((await page.$$eval('#stickerBtns button[aria-pressed="true"]', (items) => items.length)) === 0, 'clear stickers');
 
   await page.click('#modes [data-mode="online"]');
+  await page.waitForFunction(() => typeof window.Peer === 'function', null, { timeout: 8000 });
+  check(true, 'peerjs loads from assets/js/vendor');
   await page.click('#cheers .ib >> nth=0');
   check((await page.$$('#stage .cheer')).length === 1, 'cheer emoji floats');
   await page.click('#modes [data-mode="solo"]');

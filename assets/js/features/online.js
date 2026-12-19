@@ -148,10 +148,21 @@ async function toggleQr() {
   }
 }
 
+async function copy(button, text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    return setRoomMessage("Couldn't copy. Select the code and copy it by hand.");
+  }
+  const label = button.textContent;
+  button.textContent = 'Copied';
+  setTimeout(() => (button.textContent = label), 1200);
+}
+
 export function initializeOnline() {
   $('make').onclick = makeRoom;
   $('joinBtn').onclick = () => joinRoom($('join').value);
-  $('copyCode').onclick = () => navigator.clipboard.writeText($('code').textContent);
-  $('copyLink').onclick = () => navigator.clipboard.writeText(roomLink());
+  $('copyCode').onclick = (event) => copy(event.currentTarget, $('code').textContent);
+  $('copyLink').onclick = (event) => copy(event.currentTarget, roomLink());
   $('showQr').onclick = toggleQr;
 }
