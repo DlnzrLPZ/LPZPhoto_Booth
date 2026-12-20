@@ -1,6 +1,7 @@
 import { FILTERS } from '../data/filters.js';
 import { getSticker, getStickersInCategory, STICKER_CATEGORIES } from '../data/stickers.js';
 import { EMOJI_FRAMES, STRIP_COLORS, inkFor } from '../data/strip.js';
+import { STICKER_SLOTS, THEMES } from '../data/themes.js';
 import { $, animateChange, press, session, state, stampText } from '../core/state.js';
 import { setPhotoCount, setSpare } from './photos.js';
 import { initializeBackdrop } from './backdrop.js';
@@ -36,6 +37,7 @@ function initializeFilters() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'tb';
+    button.dataset.id = id;
     button.dataset.cat = category;
     button.dataset.name = `${name} ${category}`.toLowerCase();
     buttons.push(button);
@@ -60,8 +62,10 @@ function initializeFilters() {
       for (const button of buttons) found += (button.hidden = !button.dataset.name.includes(query)) ? 0 : 1;
       return found;
     },
-    surprise() {
-      const button = buttons[Math.floor(Math.random() * buttons.length)];
+    // Picks a random filter, from the given ids when a theme is passed.
+    surprise(ids = null) {
+      const pool = ids ? buttons.filter((button) => ids.includes(button.dataset.id)) : buttons;
+      const button = pool[Math.floor(Math.random() * pool.length)];
       button.click();
       show(button.dataset.cat);
     },
@@ -196,15 +200,6 @@ function initializeStickers() {
   }
   showCategory(STICKER_CATEGORIES[0]);
 
-  // Random size and spot anywhere on the photo, not the sticker's default corner.
-  function scatter(id) {
-    const sticker = getSticker(id);
-    const bounds = stickerLayer.getBoundingClientRect();
-    sticker.w = 0.12 + Math.random() * 0.14;
-    const height = bounds.height ? (sticker.w * bounds.width) / bounds.height : sticker.w;
-    move(id, Math.random() * (1 - sticker.w), Math.random() * (1 - height));
-  }
-
   function clear() {
     for (const id of state.stickers) session.stickerImages[id].hidden = true;
     state.stickers.clear();
@@ -226,20 +221,28 @@ function initializeStickers() {
       });
       return found;
     },
-    surprise() {
+    // 3-5 stickers from the given packs, each in its own spot around the edge, plus sometimes one face prop
+    // (glasses, crown...) that keeps its own spot on the face.
+    surprise(categories = STICKER_CATEGORIES) {
       clear();
       const pick = (items) => items[Math.floor(Math.random() * items.length)];
+      const slots = [...STICKER_SLOTS].sort(() => Math.random() - 0.5);
       const picked = new Set();
       const total = 3 + Math.floor(Math.random() * 3);
       while (picked.size < total) {
-        const category = pick(STICKER_CATEGORIES);
+        const category = pick(categories);
         renderCategory(category);
         picked.add(pick([...host.querySelectorAll(`button[data-cat="${category}"]`)]));
       }
       for (const button of picked) {
         button.click();
-        scatter(button.dataset.id);
+        move(button.dataset.id, ...slots.pop());
       }
+      if (Math.random() < 0.6) {
+        renderCategory('Props');
+        pick([...host.querySelectorAll('button[data-cat="Props"]')]).click();
+      }
+      select(null);
       showCategory([...picked].pop().dataset.cat);
     },
   };
@@ -286,8 +289,15 @@ function initializeQuickTools(filters, stickers, showTab) {
   $('surprise').onclick = () => {
     search.value = '';
     search.oninput();
-    filters.surprise();
-    stickers.surprise();
+    const pick = (items) => items[Math.floor(Math.random() * items.length)];
+    const theme = pick(THEMES);
+    filters.surprise(theme.filters);
+    stickers.surprise(theme.packs);
+    // the strip color and frame are set by clicking their own buttons, so the strip updates as usual
+    const color = pick(theme.colors);
+    [...$('swatches').children].find((button) => button.style.getPropertyValue('--c').trim() === color)?.click();
+    $('frame-picker').querySelector(`[data-frame="${pick(theme.frames)}"]`)?.click();
+    $('filterText').textContent += ' \u00b7 ' + theme.name;
   };
 }
 
