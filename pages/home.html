@@ -69,6 +69,10 @@
     <div class="panel" data-panel="stickers" hidden>
       <div class="cats" id="stickerCats"></div>
       <div class="group tight" id="stickerBtns"></div>
+      <div class="sign-row">
+        <input id="signText" type="text" maxlength="40" placeholder="Type a sign, e.g. Happy New Year" aria-label="Sign text" autocomplete="off">
+        <button class="chip" id="addSign" type="button">Add sign</button>
+      </div>
       <div class="meta-row">
         <div class="size"><label for="size">Size</label><input id="size" type="range" min="8" max="50" value="30" disabled></div>
         <span class="hint">Drag a sticker on the photo to move it.</span>
@@ -78,6 +82,7 @@
       <div class="group" id="effects">
         <button class="tb" type="button" data-fx="sound" aria-pressed="true">Sound</button>
         <button class="tb" type="button" data-fx="poses" aria-pressed="true">Pose tips</button>
+        <button class="tb" type="button" data-fx="light" aria-pressed="false">Screen light</button>
         <button class="tb" type="button" data-fx="grain" aria-pressed="false">Film grain</button>
         <button class="tb" type="button" data-fx="vignette" aria-pressed="false">Vignette</button>
         <button class="tb" type="button" data-fx="stamp" aria-pressed="false">Date stamp</button>
