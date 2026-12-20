@@ -61,7 +61,6 @@
       <button class="tb" type="button" data-tab="filters" aria-pressed="true">Filters</button>
       <button class="tb" type="button" data-tab="stickers" aria-pressed="false">Stickers</button>
       <button class="tb" type="button" data-tab="effects" aria-pressed="false">Effects</button>
-      <button class="chip cat-toggle" id="catToggle" type="button" aria-expanded="false">Themes</button>
     </div>
     <div class="panel" data-panel="filters">
       <div class="cats" id="filterCats"></div>
@@ -71,8 +70,9 @@
       <div class="cats" id="stickerCats"></div>
       <div class="group tight" id="stickerBtns"></div>
       <div class="sign-row">
-        <input id="signText" type="text" maxlength="40" placeholder="Type a sign, e.g. Happy New Year" aria-label="Sign text" autocomplete="off">
-        <button class="chip" id="addSign" type="button">Add sign</button>
+        <label class="sign-lab" for="signText">Your own sign</label>
+        <input id="signText" type="text" maxlength="40" placeholder="Happy New Year" aria-label="Sign text" autocomplete="off" enterkeyhint="done">
+        <button class="chip" id="addSign" type="button" disabled>Add sign</button>
       </div>
       <div class="meta-row">
         <div class="size"><label for="size">Size</label><input id="size" type="range" min="8" max="50" value="30" disabled></div>
