@@ -29,6 +29,11 @@ const check = (ok, name, detail = '') => {
   page.on('pageerror', (error) => errors.push(error.message));
   await page.route(/googleapis|gstatic/, (route) => route.abort());
 
+  // pretend to be a phone that can share files, and remember what was shared
+  await page.addInitScript(() => {
+    navigator.canShare = () => true;
+    navigator.share = async (data) => { window.__shared = data.files.map((file) => `${file.name}:${file.type}:${file.size > 1000}`); };
+  });
   await page.goto(url);
   await page.waitForSelector('#take');
   await page.waitForFunction(() => !document.getElementById('take').disabled, null, { timeout: 15000 });
@@ -120,6 +125,14 @@ const check = (ok, name, detail = '') => {
   check(await page.$eval('#strip', (el) => el.classList.contains('emoji')), 'hearts frame shows on the strip');
   const [hearts] = await Promise.all([page.waitForEvent('download'), page.click('#download')]);
   check(fs.readFileSync(await hearts.path()).subarray(1, 4).toString() === 'PNG', 'hearts strip downloads');
+
+  check(await page.isVisible('#share'), 'Share button shows when the browser can share files');
+  await page.click('#share');
+  await page.waitForFunction(() => window.__shared, null, { timeout: 5000 });
+  check((await page.evaluate(() => window.__shared[0])).startsWith('photo-strip.png:image/png:true'), 'Share sends the strip as a png file');
+  const [sheet] = await Promise.all([page.waitForEvent('download'), page.click('#printSheet')]);
+  const sheetPng = fs.readFileSync(await sheet.path());
+  check(sheetPng.readUInt32BE(16) === 1200 && sheetPng.readUInt32BE(20) === 1800, 'print sheet is a 1200x1800 (4x6 in) png');
 
   const [gif] = await Promise.all([page.waitForEvent('download'), page.click('#gif')]);
   check(fs.readFileSync(await gif.path()).subarray(0, 6).toString() === 'GIF89a', 'gif downloads');
