@@ -26,6 +26,7 @@
     <div class="stage" id="stage">
       <video id="video" autoplay playsinline muted></video>
       <video id="remote" autoplay playsinline muted></video>
+      <canvas id="bgCanvas" hidden></canvas>
       <div class="fx" id="fx"><span id="fxDate"></span></div>
       <div class="stickers" id="stickers"></div>
       <div class="count" id="count" hidden aria-live="assertive"></div>
@@ -86,6 +87,12 @@
         <button class="tb" type="button" data-fx="grain" aria-pressed="false">Film grain</button>
         <button class="tb" type="button" data-fx="vignette" aria-pressed="false">Vignette</button>
         <button class="tb" type="button" data-fx="stamp" aria-pressed="false">Date stamp</button>
+      </div>
+      <div class="group" id="backdrops" role="group" aria-label="Backdrop">
+        <button class="tb" type="button" data-bg="blur" aria-pressed="false">BG: Blur</button>
+        <button class="tb" type="button" data-bg="sunset" aria-pressed="false">BG: Sunset</button>
+        <button class="tb" type="button" data-bg="mint" aria-pressed="false">BG: Mint</button>
+        <button class="tb" type="button" data-bg="night" aria-pressed="false">BG: Night</button>
       </div>
     </div>
     <div class="row between">
