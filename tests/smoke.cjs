@@ -52,7 +52,9 @@ const check = (ok, name, detail = '') => {
 
   await page.click('#surprise');
   const pressed = await page.$$eval('#stickerBtns button[aria-pressed="true"]', (items) => items.length);
-  check(pressed >= 3 && pressed <= 5, 'surprise me picks 3-5 stickers', String(pressed));
+  check(pressed >= 3 && pressed <= 6, 'surprise me picks 3-5 stickers and maybe a prop', String(pressed));
+  const look = await page.textContent('#filterText');
+  check(/Filter: .+ \u00b7 .+/.test(look), 'surprise me shows its theme', look);
   await page.click('#clearStickers');
   check((await page.$$eval('#stickerBtns button[aria-pressed="true"]', (items) => items.length)) === 0, 'clear stickers');
 
@@ -94,7 +96,8 @@ const check = (ok, name, detail = '') => {
   await page.click('.opts summary');
   const swatches = () => page.$$eval('#swatches .swatch', (items) => items.filter((item) => item.offsetParent).length);
   const fewColors = await swatches();
-  check(fewColors === 5, 'strip colors collapsed to 5', String(fewColors));
+  // 5 shown, plus the chosen color when Surprise me picked one from the hidden row
+  check(fewColors === 5 || fewColors === 6, 'strip colors collapsed to 5', String(fewColors));
   await page.click('#moreColors');
   const allColors = await swatches();
   check(allColors === 14, 'More shows all 14 colors', String(allColors));
