@@ -9,5 +9,7 @@ export function inkFor(hex) {
 
 // One tip per shot, like the four-frame story of a real booth.
 export const POSES = ['Polite smile', 'Giggle', 'Silly pose', 'Pure chaos', 'Wink', 'Cool', 'Surprise', 'Big hug'];
+// Two people online: start calm, finish silly. Hand heart works well because each makes half.
+export const POSES_PAIR = ['Fake serious', 'Peace sign', 'Hand heart, half each', 'Funny faces', 'Big hug', 'Laugh at each other', 'Whisper a secret', 'Point at each other'];
 // Emoji frames reuse the film layout: the emoji run down both sides.
 export const EMOJI_FRAMES = { hearts: '\u{1F496}', stars: '\u2B50', party: '\u{1F389}' };

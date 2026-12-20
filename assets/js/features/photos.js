@@ -1,4 +1,4 @@
-import { EMOJI_FRAMES, inkFor, PHOTO_COUNTS, POSES } from '../data/strip.js';
+import { EMOJI_FRAMES, inkFor, PHOTO_COUNTS, POSES, POSES_PAIR } from '../data/strip.js';
 import { $, animateChange, press, session, setShotText, sleep, state, stampText } from '../core/state.js';
 import { capture } from './camera.js';
 import { beep } from './sound.js';
@@ -62,7 +62,7 @@ export function renderStrip() {
     return button;
   }));
   $('stripCount').textContent = `${state.shots.length} of ${state.count}`;
-  downloadButton.disabled = resetButton.disabled = state.busy || state.shots.length === 0;
+  for (const button of [downloadButton, resetButton, $('share'), $('printSheet')]) button.disabled = state.busy || state.shots.length === 0;
   gifButton.disabled = state.busy || state.shots.length < 2;
 }
 
@@ -86,7 +86,8 @@ export async function run(timer, frameIndex = null) {
     for (const index of indexes) {
       setShotText(`${frameIndex === null ? 'Photo' : 'Retaking photo'} ${index + 1} of ${total}`);
       if (state.effects.has('poses')) {
-        pose.textContent = POSES[index % POSES.length];
+        const tips = $('stage').classList.contains('paired') ? POSES_PAIR : POSES;
+        pose.textContent = tips[index % tips.length];
         pose.hidden = false;
       }
       for (let remaining = timer; remaining > 0; remaining--) {
@@ -167,7 +168,7 @@ export function friendReady() {
   if (waiting) startNow();
 }
 
-function downloadStrip() {
+function buildStrip() {
   const padding = 40;
   const gap = 20;
   const captionHeight = 90;
@@ -227,7 +228,43 @@ function downloadStrip() {
   context.globalAlpha = 0.6;
   context.fillText(stampText(), width / 2, height - 14);
   context.globalAlpha = 1;
-  canvas.toBlob((blob) => save(blob, state.layout === 'vertical' ? 'photo-strip.png' : `photo-${state.layout}.png`));
+  return canvas;
+}
+
+const stripName = () => (state.layout === 'vertical' ? 'photo-strip.png' : `photo-${state.layout}.png`);
+
+function downloadStrip() {
+  buildStrip().toBlob((blob) => save(blob, stripName()));
+}
+
+// Phone share sheet (Line, Instagram...). shortcut: if the browser refuses, it downloads instead.
+function shareStrip() {
+  buildStrip().toBlob(async (blob) => {
+    try {
+      await navigator.share({ files: [new File([blob], stripName(), { type: 'image/png' })], title: $('caption').value });
+    } catch (error) {
+      if (error.name !== 'AbortError') save(blob, stripName());
+    }
+  });
+}
+
+// 4x6 inch sheet at 300 dpi with two copies, for a print shop to cut apart.
+function printSheet() {
+  const strip = buildStrip();
+  const wide = strip.width > strip.height;
+  const sheet = document.createElement('canvas');
+  sheet.width = 1200;
+  sheet.height = 1800;
+  const context = sheet.getContext('2d');
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, 1200, 1800);
+  const cells = wide ? [[0, 0, 1200, 900], [0, 900, 1200, 900]] : [[0, 0, 600, 1800], [600, 0, 600, 1800]];
+  for (const [x, y, width, height] of cells) {
+    const scale = Math.min((width - 40) / strip.width, (height - 40) / strip.height);
+    const [w, h] = [strip.width * scale, strip.height * scale];
+    context.drawImage(strip, x + (width - w) / 2, y + (height - h) / 2, w, h);
+  }
+  sheet.toBlob((blob) => save(blob, 'photo-print-4x6.png'));
 }
 
 function save(blob, name) {
@@ -315,6 +352,9 @@ export function initializePhotos() {
     renderStrip();
   };
   downloadButton.onclick = downloadStrip;
+  $('share').hidden = !navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] });
+  $('share').onclick = shareStrip;
+  $('printSheet').onclick = printSheet;
   gifButton.onclick = downloadGif;
   setPhotoCount(state.count);
   initializeRestore();
