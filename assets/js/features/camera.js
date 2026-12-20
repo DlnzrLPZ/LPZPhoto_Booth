@@ -2,6 +2,7 @@ import { FILTERS } from '../data/filters.js';
 import { getSticker } from '../data/stickers.js';
 import { backdropCanvas, backdropOn } from './backdrop.js';
 import { $, animateChange, session, state, stampText } from '../core/state.js';
+import { applyCssFilter, canvasFilterSupported } from '../core/pixelfilter.js';
 
 const video = $('video');
 const remote = $('remote');
@@ -156,6 +157,7 @@ export function capture() {
   drawCover(context, backdropOn() ? backdropCanvas : video, 0, 0, photoWidth, height, session.cameraFacing !== 'environment');
   if (paired) drawCover(context, remote, photoWidth, 0, photoWidth, height, false);
   context.filter = 'none';
+  if (!canvasFilterSupported) applyCssFilter(context, width, height, FILTERS[state.filter][1]);
   if (state.effects.has('grain')) addGrain(context, width, height);
   if (state.effects.has('vignette')) addVignette(context, width, height);
   for (const id of state.stickers) {
