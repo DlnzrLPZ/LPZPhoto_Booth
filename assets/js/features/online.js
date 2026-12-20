@@ -82,7 +82,11 @@ function listen() {
     call.answer(session.stream);
     call.on('stream', showRemote);
   });
-  session.peer.on('connection', setConnection);
+  // Rooms are for two people: turn away a third.
+  session.peer.on('connection', (connection) => {
+    if (session.conn?.open) return connection.on('open', () => connection.close());
+    setConnection(connection);
+  });
   session.peer.on('error', (error) =>
     setRoomMessage(
       error.type === 'peer-unavailable'

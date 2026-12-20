@@ -6,7 +6,7 @@
 
 A free photo booth that runs in your browser. Open the page, pick a filter, take a few photos with a countdown, and download them as a photo strip. You can also share a room code with a friend and take photos together online.
 
-Live site: https://dlnzrlpz.github.io/LPZPhoto_Booth/ (needs GitHub Pages turned on)
+Live site: https://dlnzrlpz.github.io/LPZPhoto_Booth/
 
 It is hosted on GitHub Pages, so it costs nothing and stays online all the time.
 
