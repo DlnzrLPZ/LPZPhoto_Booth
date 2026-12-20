@@ -78,6 +78,7 @@ export async function run(timer, frameIndex = null) {
   }
   pickedSpare = null;
   takeButton.disabled = true;
+  document.body.classList.toggle('lit', state.effects.has('light'));
   renderStrip();
   const total = frameIndex === null ? state.count + state.spare : state.count;
   const indexes = frameIndex === null ? Array.from({ length: total }, (_, index) => index) : [frameIndex];
@@ -114,6 +115,7 @@ export async function run(timer, frameIndex = null) {
     cameraMessage.textContent = 'The photo could not be captured. Check that your camera is still active.';
     animateChange(cameraMessage);
   } finally {
+    document.body.classList.remove('lit');
     count.hidden = true;
     pose.hidden = true;
     state.busy = false;
