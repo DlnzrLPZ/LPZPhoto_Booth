@@ -1,5 +1,6 @@
 import { FILTERS } from '../data/filters.js';
 import { getSticker } from '../data/stickers.js';
+import { backdropCanvas, backdropOn } from './backdrop.js';
 import { $, animateChange, session, state, stampText } from '../core/state.js';
 
 const video = $('video');
@@ -86,7 +87,8 @@ export async function switchCamera() {
 }
 
 function drawCover(context, source, x, y, width, height, mirror) {
-  const scale = Math.max(width / source.videoWidth, height / source.videoHeight);
+  const [fullWidth, fullHeight] = [source.videoWidth || source.width, source.videoHeight || source.height]; // video or backdrop canvas
+  const scale = Math.max(width / fullWidth, height / fullHeight);
   const sourceWidth = width / scale;
   const sourceHeight = height / scale;
   context.save();
@@ -94,8 +96,8 @@ function drawCover(context, source, x, y, width, height, mirror) {
   if (mirror) context.scale(-1, 1);
   context.drawImage(
     source,
-    (source.videoWidth - sourceWidth) / 2,
-    (source.videoHeight - sourceHeight) / 2,
+    (fullWidth - sourceWidth) / 2,
+    (fullHeight - sourceHeight) / 2,
     sourceWidth,
     sourceHeight,
     0,
@@ -151,7 +153,7 @@ export function capture() {
   const paired = stage.classList.contains('paired');
   const photoWidth = paired ? width / 2 : width;
   context.filter = FILTERS[state.filter][1];
-  drawCover(context, video, 0, 0, photoWidth, height, session.cameraFacing !== 'environment');
+  drawCover(context, backdropOn() ? backdropCanvas : video, 0, 0, photoWidth, height, session.cameraFacing !== 'environment');
   if (paired) drawCover(context, remote, photoWidth, 0, photoWidth, height, false);
   context.filter = 'none';
   if (state.effects.has('grain')) addGrain(context, width, height);

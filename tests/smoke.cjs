@@ -27,6 +27,8 @@ const check = (ok, name, detail = '') => {
   page.setDefaultTimeout(8000);
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  const requests = [];
+  page.on('request', (request) => requests.push(request.url()));
   await page.route(/googleapis|gstatic/, (route) => route.abort());
 
   // pretend to be a phone that can share files, and remember what was shared
@@ -153,6 +155,17 @@ const check = (ok, name, detail = '') => {
   await page.waitForFunction(() => document.getElementById('shotText').textContent === 'Done', null, { timeout: 90000 });
   check(!(await page.$eval('body', (el) => el.classList.contains('lit'))), 'screen light turns off after shooting');
   await page.click('[data-fx="light"]');
+
+  // backdrop: files load only when a backdrop is tapped; it shows, or says plainly that it cannot run here
+  check(!requests.some((u) => u.includes('selfie_segmentation')), 'backdrop files are not downloaded before a backdrop is chosen');
+  await page.click('#tabs [data-tab="effects"]');
+  await page.click('[data-bg="mint"]');
+  await page.waitForFunction(
+    () => !document.getElementById('bgCanvas').hidden || document.getElementById('shotText').textContent.includes("doesn't work"),
+    null, { timeout: 60000 }
+  );
+  check(await page.$eval('#bgCanvas', (el) => !el.hidden) || (await page.textContent('#shotText')).includes("doesn't work"), 'backdrop shows or fails with a clear message');
+  await page.click('[data-bg="mint"]');
 
   const [gif] = await Promise.all([page.waitForEvent('download'), page.click('#gif')]);
   check(fs.readFileSync(await gif.path()).subarray(0, 6).toString() === 'GIF89a', 'gif downloads');

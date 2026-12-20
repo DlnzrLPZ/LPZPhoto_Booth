@@ -42,3 +42,4 @@ video{display:block;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)
 .qr svg{display:block;width:100%;height:auto}
 .pose{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:22px;font-weight:600;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.65);pointer-events:none}
 .ready{align-items:center;text-align:center;background:rgba(0,0,0,.6);color:#fff}
+#bgCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

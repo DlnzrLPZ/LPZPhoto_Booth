@@ -2,3 +2,4 @@ qrcode.min.js: qrcode-generator 1.4.4 (MIT, Kazuhiko Arase), minified with terse
 gifenc.esm.js: gifenc 1.0.3 (MIT, Matt DesLauriers)
 Both are loaded only when the QR code or GIF button is first used.
 peerjs.min.js: PeerJS 1.5.4 (MIT, Michelle Bu and Eric Zhang). Loaded only when Online mode is opened.
+selfie/: MediaPipe Selfie Segmentation 0.1.1675465747 (Apache-2.0, Google), @mediapipe/selfie_segmentation from npm. Only the SIMD WebAssembly build is kept. Loaded only when a backdrop is chosen (about 6 MB).

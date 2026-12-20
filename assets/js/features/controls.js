@@ -3,6 +3,7 @@ import { getSticker, getStickersInCategory, setSign, STICKER_CATEGORIES } from '
 import { EMOJI_FRAMES, STRIP_COLORS, inkFor } from '../data/strip.js';
 import { $, animateChange, press, session, state, stampText } from '../core/state.js';
 import { setPhotoCount, setSpare } from './photos.js';
+import { initializeBackdrop } from './backdrop.js';
 
 function createCategoryTabs(box, host) {
   const categories = [...new Set([...host.children].map((button) => button.dataset.cat))];
@@ -419,6 +420,7 @@ function initializeAppearanceControls() {
 }
 
 function initializeEffects() {
+  initializeBackdrop();
   const stage = $('stage');
   $('fxDate').textContent = stampText();
   state.effects.add('sound').add('poses');
