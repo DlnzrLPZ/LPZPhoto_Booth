@@ -1,5 +1,5 @@
 import { FILTERS } from '../data/filters.js';
-import { getSticker, getStickersInCategory, setSign, STICKER_CATEGORIES } from '../data/stickers.js';
+import { getSticker, getStickersInCategory, STICKER_CATEGORIES } from '../data/stickers.js';
 import { EMOJI_FRAMES, STRIP_COLORS, inkFor } from '../data/strip.js';
 import { $, animateChange, press, session, state, stampText } from '../core/state.js';
 import { setPhotoCount, setSpare } from './photos.js';
@@ -195,22 +195,6 @@ function initializeStickers() {
     categoryButtons.set(category, button);
   }
   showCategory(STICKER_CATEGORIES[0]);
-
-  function addSign() {
-    const text = $('signText').value.trim();
-    if (!text) return;
-    setSign(text);
-    const image = session.stickerImages.sign || createStickerImage('sign');
-    image.src = getSticker('sign').src;
-    image.alt = getSticker('sign').label;
-    image.hidden = false;
-    state.stickers.add('sign');
-    select('sign');
-  }
-  const syncSign = () => ($('addSign').disabled = !$('signText').value.trim());
-  $('signText').addEventListener('input', syncSign);
-  $('addSign').onclick = addSign;
-  $('signText').onkeydown = (event) => event.key === 'Enter' && addSign();
 
   // Random size and spot anywhere on the photo, not the sticker's default corner.
   function scatter(id) {

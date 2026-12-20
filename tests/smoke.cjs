@@ -136,16 +136,6 @@ const check = (ok, name, detail = '') => {
   const sheetPng = fs.readFileSync(await sheet.path());
   check(sheetPng.readUInt32BE(16) === 1200 && sheetPng.readUInt32BE(20) === 1800, 'print sheet is a 1200x1800 (4x6 in) png');
 
-  // text sign sticker: wraps, escapes markup, shows on the photo
-  await page.click('#tabs [data-tab="stickers"]');
-  await page.fill('#signText', '<b>Happy & New</b> Year');
-  await page.click('#addSign');
-  const signSrc = await page.$eval('#stickers img[alt^="Sign"]:not([hidden])', (img) => decodeURIComponent(img.src));
-  check(signSrc.includes('&lt;b&gt;Happy') && !signSrc.includes('<b>'), 'sign text is escaped inside the sticker');
-  check((signSrc.match(/<text/g) || []).length >= 2, 'long sign text wraps to several lines');
-  await page.fill('#signText', 'Hello');
-  await page.click('#addSign');
-  check((await page.$$('#stickers img[alt^="Sign"]')).length === 1, 'adding a new sign replaces the old one');
   // screen light: page goes bright only while shooting
   await page.click('#tabs [data-tab="effects"]');
   await page.click('[data-fx="light"]');

@@ -32,29 +32,6 @@ const textSticker = (text, fill) => {
   const size = Math.min(9, 22 / (text.length * (wide ? 1 : 0.62)));
   return wrap(`<text x="12" y="${12 + size / 3}" font-size="${size}" font-weight="800" text-anchor="middle" fill="${fill}" stroke="#111" stroke-width="1" paint-order="stroke" font-family="system-ui,sans-serif">${text}</text>`);
 };
-const escapeXml = (text) => text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-
-// A white sign with big dark text, wrapped to short lines. shortcut: one sign at a time, max 40 characters.
-export function setSign(text) {
-  const lines = [];
-  for (const word of text.trim().split(/\s+/)) {
-    for (let rest = word; rest; rest = rest.slice(10)) {
-      const last = lines.length - 1;
-      if (last >= 0 && !rest.slice(10) && lines[last].length + 1 + rest.length <= 10) lines[last] += ' ' + rest;
-      else lines.push(rest.slice(0, 10));
-    }
-  }
-  const size = Math.min(7, 19 / (Math.max(...lines.map((line) => line.length)) * 0.62), 19 / (lines.length * 1.15));
-  const height = lines.length * size * 1.15 + 3;
-  const top = 12 - height / 2;
-  const rows = lines.map((line, index) => `<text x="12" y="${top + 1.5 + size * (index * 1.15 + 0.85)}" font-size="${size}" font-weight="800" text-anchor="middle" fill="#111" font-family="system-ui,sans-serif">${escapeXml(line)}</text>`);
-  STICKERS.sign = {
-    ...(STICKERS.sign ?? { x: 0.3, y: 0.38, w: 0.4, cat: 'Sign' }),
-    label: 'Sign: ' + text.trim(),
-    raw: true,
-    src: wrap(`<rect x="1" y="${top}" width="22" height="${height}" rx="2" fill="#fff" stroke="#111" stroke-width="1"/>${rows.join('')}`),
-  };
-}
 
 const stickerSpots = [[0.05, 0.05], [0.79, 0.05], [0.05, 0.72], [0.79, 0.72], [0.42, 0.03], [0.42, 0.8]];
 
