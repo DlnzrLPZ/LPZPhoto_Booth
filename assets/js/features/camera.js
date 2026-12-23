@@ -21,7 +21,7 @@ export async function startCamera() {
   }
   try {
     session.stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } },
+      video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1440 } },
       audio: false,
     });
     video.srcObject = session.stream;
@@ -52,7 +52,7 @@ export async function switchCamera() {
   const changedSenders = [];
   try {
     nextStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { exact: nextFacing }, width: { ideal: 1280 }, height: { ideal: 960 } },
+      video: { facingMode: { exact: nextFacing }, width: { ideal: 1920 }, height: { ideal: 1440 } },
       audio: false,
     });
     const nextTrack = nextStream.getVideoTracks()[0];
@@ -147,9 +147,10 @@ export function capture() {
   const width = 800;
   const height = 600;
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = width * 2;
+  canvas.height = height * 2;
   const context = canvas.getContext('2d');
+  context.scale(2, 2); // 1600x1200 photo, drawn in 800x600 units
   const paired = stage.classList.contains('paired');
   const photoWidth = paired ? width / 2 : width;
   context.filter = FILTERS[state.filter][1];

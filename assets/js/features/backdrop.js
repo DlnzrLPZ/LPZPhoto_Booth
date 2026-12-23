@@ -40,7 +40,7 @@ function load() {
 }
 
 function draw({ image, segmentationMask }) {
-  const width = Math.min(image.width, 800); // photos are 800 wide, so draw no bigger
+  const width = Math.min(image.width, 1600); // photos are 1600 wide, so draw no bigger
   const height = Math.round((image.height * width) / image.width);
   if (canvas.width !== width || canvas.height !== height) [canvas.width, canvas.height] = [width, height];
   out.save();
