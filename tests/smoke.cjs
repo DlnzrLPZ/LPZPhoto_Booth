@@ -89,7 +89,7 @@ const check = (ok, name, detail = '') => {
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('#download')]);
     const file = await download.path();
     const png = fs.readFileSync(file);
-    check(png.subarray(1, 4).toString() === 'PNG', `${layout} png downloads`, `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`);
+    check(png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) >= 1000, `${layout} png downloads`, `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`);
     return png;
   }
 

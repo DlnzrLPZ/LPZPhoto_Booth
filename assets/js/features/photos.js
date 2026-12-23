@@ -184,9 +184,12 @@ function buildStrip() {
   const width = columns * frameWidth + (columns - 1) * gap + side * 2;
   const height = padding + rows * frameHeight + (rows - 1) * gap + captionHeight;
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
+  // 3x for sharp downloads, capped at 16 MP because iPhones refuse bigger canvases
+  const scale = Math.min(3, Math.sqrt(16e6 / (width * height)));
+  canvas.width = Math.floor(width * scale);
+  canvas.height = Math.floor(height * scale);
   const context = canvas.getContext('2d');
+  context.scale(scale, scale);
   const background = state.color;
   context.fillStyle = background;
   context.fillRect(0, 0, width, height);

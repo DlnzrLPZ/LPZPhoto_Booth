@@ -23,7 +23,9 @@ export function keepStrip() {
       color: state.color,
       caption: $('caption').value,
     }));
-  } catch {}
+  } catch {
+    forgetStrip(); // storage full: better no restore than an older strip
+  }
 }
 
 export function forgetStrip() {
@@ -65,8 +67,8 @@ export async function restoreStrip(data) {
     image.src = url;
     await image.decode();
     const canvas = document.createElement('canvas');
-    canvas.width = 800;
-    canvas.height = 600;
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
     canvas.getContext('2d').drawImage(image, 0, 0);
     cache.set(canvas, url);
     shots.push(canvas);
