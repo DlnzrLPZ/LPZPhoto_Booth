@@ -12,7 +12,7 @@ It is hosted on GitHub Pages, so it costs nothing and stays online all the time.
 
 ## What it does
 
-- Shows your live camera, with camera switching on phones
+- Shows your live camera
 - Counts down 3-2-1 before each photo
 - Takes 3, 4 or 6 photos per strip, in vertical, grid or horizontal layouts
 - Has 100 filters and 277 stickers, with categories, search and a Surprise me button

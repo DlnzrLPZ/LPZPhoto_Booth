@@ -23,7 +23,6 @@
   .tb{flex:none;min-width:44px}
   .group.tight .ib{flex:none}
   .status{justify-content:flex-start}
-  .camera-switch{margin-left:auto}
   .strip{width:min(100%,280px)}
   .collage.strip{width:min(100%,320px)}
   .skeleton-layout{gap:20px;flex-direction:column}

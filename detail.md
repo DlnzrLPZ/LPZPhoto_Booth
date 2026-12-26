@@ -50,7 +50,7 @@ A free website that works like a real-life photo booth. You pick filters and sti
 
 ## Status
 
-Done: camera switching, countdown, 3/4/6 photos, vertical, grid and horizontal strips, 100 filters and 277 stickers in categories with search and Surprise me (it picks a theme such as Seoul 4-cut, Purikura or Bangkok sparkle, then a matching filter, stickers around the edge, strip color and frame), grain/vignette/date-stamp effects, film and rounded frames, drag and resize stickers, per-photo retakes, PNG and GIF download, phone layout, dark mode, online mode (PeerJS, TURN relay, cheer emoji, QR code for the room link).
+Done: front camera, countdown, 3/4/6 photos, vertical, grid and horizontal strips, 100 filters and 277 stickers in categories with search and Surprise me (it picks a theme such as Seoul 4-cut, Purikura or Bangkok sparkle, then a matching filter, stickers around the edge, strip color and frame), grain/vignette/date-stamp effects, film and rounded frames, drag and resize stickers, per-photo retakes, PNG and GIF download, phone layout, dark mode, online mode (PeerJS, TURN relay, cheer emoji, QR code for the room link).
 
 To do: test online mode on school Wi-Fi and phone data.
 

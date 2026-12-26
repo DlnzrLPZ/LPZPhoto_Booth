@@ -430,13 +430,12 @@ function initializeModeControls(onModeChange) {
   return setMode;
 }
 
-export function initializeControls({ onSwitchCamera, onStartCamera, onModeChange = () => {} }) {
+export function initializeControls({ onStartCamera, onModeChange = () => {} }) {
   const filters = initializeFilters();
   const stickers = initializeStickers();
   initializeQuickTools(filters, stickers, initializeTabs());
   initializeEffects();
   initializeAppearanceControls();
-  $('switchCamera').onclick = onSwitchCamera;
   $('retry').onclick = onStartCamera;
   return { setMode: initializeModeControls(onModeChange) };
 }

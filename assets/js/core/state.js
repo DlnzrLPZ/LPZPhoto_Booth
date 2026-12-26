@@ -17,8 +17,6 @@ export const state = {
 
 export const session = {
   stream: null,
-  cameraFacing: 'user',
-  switchingCamera: false,
   mediaCalls: new Set(),
   peer: null,
   conn: null,

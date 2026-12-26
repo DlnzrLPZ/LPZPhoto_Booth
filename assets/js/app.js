@@ -1,5 +1,5 @@
 import { initializeControls } from './features/controls.js';
-import { startCamera, switchCamera } from './features/camera.js';
+import { startCamera } from './features/camera.js';
 import { initializePhotos } from './features/photos.js';
 import { initializeCheer } from './features/cheer.js';
 import { $, animateChange } from './core/state.js';
@@ -82,7 +82,6 @@ function handleModeChange(mode) {
 }
 
 const { setMode } = initializeControls({
-  onSwitchCamera: switchCamera,
   onStartCamera: startCamera,
   onModeChange: handleModeChange,
 });
