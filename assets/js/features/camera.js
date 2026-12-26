@@ -2,14 +2,18 @@ import { FILTERS } from '../data/filters.js';
 import { getSticker } from '../data/stickers.js';
 import { backdropCanvas, backdropOn } from './backdrop.js';
 import { $, animateChange, session, state, stampText } from '../core/state.js';
+import { applyCssFilter, canvasFilterSupported } from '../core/pixelfilter.js';
 
 const video = $('video');
 const remote = $('remote');
 const stage = $('stage');
 const takeButton = $('take');
 
+// LINE, Instagram and Facebook open links in their own browser, where the camera may not work
+const inApp = /\bLine\/|Instagram|FBAN|FBAV/.test(navigator.userAgent);
+
 function showNotice(text) {
-  $('noticeText').textContent = text;
+  $('noticeText').textContent = inApp ? `${text} If you opened this inside LINE, Instagram or Facebook, open it in Safari or Chrome instead.` : text;
   $('notice').hidden = false;
 }
 
@@ -101,6 +105,8 @@ export function capture() {
   drawCover(context, backdropOn() ? backdropCanvas : video, 0, 0, photoWidth, height, true);
   if (paired) drawCover(context, remote, photoWidth, 0, photoWidth, height, false);
   context.filter = 'none';
+  // getImageData ignores the 2x scale, so pass the real canvas size
+  if (!canvasFilterSupported) applyCssFilter(context, canvas.width, canvas.height, FILTERS[state.filter][1]);
   if (state.effects.has('grain')) addGrain(context, width, height);
   if (state.effects.has('vignette')) addVignette(context, width, height);
   for (const id of state.stickers) {
