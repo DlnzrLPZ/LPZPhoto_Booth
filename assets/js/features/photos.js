@@ -127,6 +127,8 @@ export async function run(timer, frameIndex = null) {
       strip.classList.remove('drop');
       void strip.offsetWidth;
       strip.classList.add('drop');
+      // on a phone the strip is below the camera, so bring it into view
+      if (matchMedia('(max-width:640px)').matches) strip.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }
 }
