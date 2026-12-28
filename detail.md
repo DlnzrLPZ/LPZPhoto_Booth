@@ -1,88 +1,133 @@
-# LPZ's Booth: Project Details
+# Project details
 
-## Goal
-A free website that works like a real-life photo booth. You pick filters and stickers, take photos, and make a photo strip. There is also an online mode: one person creates a code, another person enters it, and the two connect.
+## What this project is
 
-## Rules
-- Everything must be free (no paid hosting, no paid services).
-- The site must be online 24/7.
-- Keep it simple and easy to build.
+LPZ's Booth is a browser-based photo booth. It is meant to be quick to open and easy to use: allow the camera, choose a look, take a set of photos, and download the finished strip.
 
-## Built with
-- Hosting: GitHub Pages (free, static site, always on)
-- Camera: browser `getUserMedia`
-- Filters and stickers: HTML `<canvas>`, which also draws the strip
-- Online connection: PeerJS (WebRTC). The peer ID is the code. A TURN relay covers networks that block direct connections.
-- Language: plain HTML, CSS, JavaScript, with no build step and no backend
+It supports solo sessions and a two-person online room. There is no account system and no application backend of its own.
 
-## Roadmap
+## Project principles
 
-### Phase 1: Basic booth
-1. Camera opens and shows live video
-2. Photo button and a 3-2-1 countdown
-3. Filters (black and white, sepia, etc.)
-4. Stickers (click to add on the photo)
+- Keep the booth free to use.
+- Keep the interface simple and avoid unnecessary steps.
+- Make it work on phones as well as desktop browsers.
+- Prefer browser features and static files over a custom backend.
+- Be clear when a browser or network does not support a feature.
 
-### Phase 2: Real booth feel
-5. Photo strip (3-4 photos in one image)
-6. Frames, borders, and text on the strip (e.g. "Shark's Booth 2026")
-7. Download button
-8. Works well on phone (do this early, since most friends use a phone)
+## How it works
 
-### Phase 3: Go online
-9. Upload to GitHub Pages
-10. Share the link with friends
+| Part | Implementation |
+| --- | --- |
+| Hosting | GitHub Pages serves the static site. |
+| Camera | Browser MediaDevices API with `getUserMedia()`. |
+| Photo preview and capture | HTML video and canvas. Photos are captured at 1600 × 1200. |
+| Filters | CSS filter values, with a canvas pixel-processing fallback for browsers without canvas filter support. |
+| Stickers | SVG and emoji/text sticker assets drawn onto the captured photo. |
+| Background replacement | MediaPipe Selfie Segmentation, loaded when a backdrop is first selected. |
+| Photo strip | Canvas combines the photos, frame, caption and date into a downloadable image. |
+| GIF export | A vendored GIF encoder, loaded when needed. |
+| Online rooms | PeerJS over WebRTC, with STUN and a configured TURN relay. |
+| QR codes | A small vendored QR-code library, loaded when needed. |
+| Front end | Plain HTML, CSS and JavaScript modules. No build step or app server. |
 
-### Phase 4: Connect two people
-11. Code system with PeerJS (Person A gets a code, Person B enters it)
-12. Both people's photos on one strip
-13. Cheer emoji during the countdown
+The site itself is static, but online rooms rely on PeerJS and external STUN/TURN infrastructure. Those services can have availability and usage limits; the project does not control the networks between two people.
 
-### Phase 5: Polish
-14. Nice design and dark mode
-15. Drag and resize stickers
-16. Test on home wifi, school wifi, and phone data
+## Features
 
-## Milestones
-- Phases 1-3 make a full working booth.
-- Phase 4 is the hard part (bonus).
-- Phase 5 is extras.
+### Camera and photos
 
-## Status
+- Front-camera preview with camera permission and error messages.
+- 3- or 5-second countdown.
+- 3, 4 or 6 photos per strip.
+- Optional two spare shots, which can be swapped into the strip.
+- Retake an individual photo or retake the full set.
+- Pose tips, countdown sounds and a screen-light effect.
 
-Done: front camera, countdown, 3/4/6 photos, vertical, grid and horizontal strips, 100 filters and 277 stickers in categories with search and Surprise me (it picks a theme such as Seoul 4-cut, Purikura or Bangkok sparkle, then a matching filter, stickers around the edge, strip color and frame), grain/vignette/date-stamp effects, film and rounded frames, drag and resize stickers, per-photo retakes, PNG and GIF download, phone layout, dark mode, online mode (PeerJS, TURN relay, cheer emoji, QR code for the room link).
+### Looks and customization
 
-To do: test online mode on school Wi-Fi and phone data.
+- 100 camera filters in categories, with search.
+- 277 stickers in categories, with search.
+- Drag and resize stickers.
+- Surprise me selects a theme and applies a matching filter, a group of stickers, a strip color and a frame.
+- Film grain, vignette and date-stamp effects.
+- Background options: blur, sunset, mint and night. The segmentation files are loaded on first use; background replacement is disabled while paired online.
 
-## Known problem
-Some networks (school wifi, public wifi, some phone data) can block the direct connection in online mode. The fix is a TURN server, but free ones are limited. Test on the real network before the demo.
+### Photo strips and export
 
-## Notes
-- GitHub Pages is free, with a soft limit of about 100 GB of traffic per month.
-- The CSS files load in the order listed in `index.html`, so keep `responsive.css` last.
+- Vertical, grid and horizontal layouts.
+- Plain, film, rounded and emoji frames.
+- Editable caption and strip color.
+- PNG and GIF downloads.
+- Share sheet on browsers that support sharing files.
+- 4 × 6 inch print sheet with two copies of the strip.
+- The most recent strip can be restored after a refresh in the same tab using session storage.
 
-## Files
+### Online mode
 
-```
-index.html            page shell: styles, preloads, loader
-pages/                welcome.html (intro screen), home.html (the booth)
-components/           navbar.html, footer.html
+One person creates a room and shares its six-character code or room link/QR code. A second person joins. The two camera feeds are shown together, and either person can request a shared countdown. The room also supports cheer emojis and individual photo retakes.
+
+A third person is not accepted into an occupied room. Online connections may fail on networks that restrict peer-to-peer traffic. A TURN relay is configured, but that does not guarantee that every network will allow the connection.
+
+## Project structure
+
+```text
+index.html
+pages/
+  welcome.html       Welcome screen
+  home.html          Photo booth interface
+components/
+  navbar.html
+  footer.html
 assets/
-  css/                base, chrome (navbar, footer, skeleton), booth (camera stage, room),
-                      controls, strip, motion, responsive (keep last), welcome
-  images/brand/       light and dark icon and favicon PNGs
+  css/
+    base.css
+    chrome.css
+    booth.css
+    controls.css
+    strip.css
+    motion.css
+    responsive.css
+    welcome.css
+  images/
+    brand/           Light/dark icons and favicons
   js/
-    app.js            booth entry point, loads online mode on demand
-    includes.js       loads the pages and components, then starts app.js
-    welcome.js        intro screen animation
-    core/             shared state and helpers, theme setup
-    data/             filters.js, stickers.js, strip.js, themes.js (all the catalog data)
-    features/         camera, controls, photos (strip, download, GIF), cheer, online
-    vendor/           small MIT libraries (QR code, GIF encoder, PeerJS), loaded when first used
-docs/banner.jpeg      README banner
-tests/smoke.cjs       browser smoke test, also run by .github/workflows/smoke.yml
+    app.js           Starts the booth and loads online mode on demand
+    includes.js      Loads page fragments and starts the app
+    welcome.js       Welcome screen behavior
+    core/            Shared state, theme setup and filter fallback
+    data/            Filter, sticker, strip and theme data
+    features/        Camera, controls, photos, online, cheer,
+                     backdrop, sound and strip restore
+    vendor/          Third-party browser libraries
+docs/
+  banner.jpeg
+tests/
+  smoke.cjs          Playwright browser smoke test
+.github/
+  workflows/
+    smoke.yml        Runs the smoke test on pushes and pull requests
 ```
 
-## Testing
+CSS files are loaded in the order listed in `index.html`. Keep that order in mind when changing styles; `welcome.css` is loaded after the shared responsive rules because it styles the welcome screen.
 
-Run the smoke test with `npm i playwright`, `npx playwright install chromium`, then `node tests/smoke.cjs`.
+## Run the smoke test
+
+The repository does not use a package manifest. The workflow installs Playwright directly and runs the browser test with Chromium.
+
+From the project root:
+
+```bash
+npm install --no-save playwright@1.49.0
+npx playwright install chromium
+node tests/smoke.cjs
+```
+
+The test starts a local server, uses a simulated camera, and checks key booth flows such as filters, stickers, layouts, downloads, sharing, backdrops and online-mode loading. It does not replace testing with real phones, cameras or restricted networks.
+
+## Known limitations and things to check
+
+- Camera access requires a supported browser and a secure context (HTTPS or localhost).
+- LINE, Instagram and Facebook in-app browsers may not provide camera access. Open the site in Safari or Chrome instead.
+- Background replacement downloads additional model files on first use and may not work in every browser or device.
+- Online mode depends on external PeerJS and STUN/TURN services. School Wi-Fi, public Wi-Fi and some mobile networks may still prevent a connection.
+- The automated smoke test uses a simulated camera. Test real camera quality, phone behavior and online connections on the devices and networks used for a demo.
