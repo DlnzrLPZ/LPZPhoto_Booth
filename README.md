@@ -1,27 +1,40 @@
 <p align="center">
-  <img src="docs/banner.jpeg" alt="LPZ's Booth Banner" width="100%">
+  <img src="docs/banner.jpeg" alt="LPZ's Booth" width="100%">
 </p>
 
 # LPZ's Booth
 
-A free photo booth that runs in your browser. Open the page, pick a filter, take a few photos with a countdown, and download them as a photo strip. You can also share a room code with a friend and take photos together online.
+A photo booth you can use in your browser. Take a few shots, try different looks, add stickers, and make a photo strip. You can use it on your own or invite a friend to join you online.
 
-Live site: https://dlnzrlpz.github.io/LPZPhoto_Booth/
+**[Open LPZ's Booth](https://dlnzrlpz.github.io/LPZPhoto_Booth/)**
 
-It is hosted on GitHub Pages, so it costs nothing and stays online all the time.
+No account needed. The site is hosted on GitHub Pages and the photo booth runs in your browser.
 
-## What it does
+## What you can do
 
-- Shows your live camera
-- Counts down 3-2-1 before each photo
-- Takes 3, 4 or 6 photos per strip, in vertical, grid or horizontal layouts
-- Has 100 filters and 277 stickers, with categories, search and a Surprise me button
-- Adds grain, vignette and date-stamp effects, plus film and rounded frames
-- Lets you drag and resize stickers, and retake any single photo
-- Downloads the strip as a PNG or a GIF
-- Works on a phone, with a dark mode
-- Online mode: one person creates a room, another joins with the code or a QR code, and both people's photos end up on the same strip. Cheer emoji show up during the countdown.
+- Take 3, 4 or 6 photos with a 3- or 5-second countdown.
+- Choose from 100 filters and 277 stickers. Search by name or browse the categories.
+- Try **Surprise me** for a ready-made look, with a matching filter, stickers, strip color and frame.
+- Move and resize stickers on your photos.
+- Add film grain, a vignette, a date stamp or a different background.
+- Choose a vertical, grid or horizontal strip, then change its color, caption and frame.
+- Take 2 extra shots and swap them into the strip if you prefer them.
+- Retake one photo without starting the whole strip again.
+- Download your strip as a PNG or GIF, share it from a supported phone browser, or make a 4 × 6 print sheet.
+- Restore your last strip after refreshing the page (while the tab is still open).
+- Switch between light and dark themes.
 
-## More details
+## Take photos with a friend
 
-What it is built with, the roadmap, file layout, status and testing notes are in [detail.md](detail.md).
+Create a room and send your friend the code or QR code. Once they join, both camera feeds appear in the booth and either person can start the countdown. You can also send cheer emojis while you take photos.
+
+Online mode uses PeerJS and WebRTC. Some school, public or mobile networks may still block the connection, even with the configured TURN relay.
+
+## Notes
+
+- Allow camera access when your browser asks.
+- If the site is open inside LINE, Instagram or Facebook and the camera does not work, open the link in Safari or Chrome.
+- Backdrop effects load extra files the first time you use them.
+- Camera and browser support can vary, especially in in-app browsers.
+
+For the technical overview and project structure, see [Project details](detail.md). For completed work and remaining tests, see the [roadmap](ROADMAP.md).
