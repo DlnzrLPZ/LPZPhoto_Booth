@@ -44,6 +44,7 @@ const check = (ok, name, detail = '') => {
   const stickerTabs = await page.$$eval('#stickerCats .chip', (items) => items.length);
   check(filterTabs >= 13 && stickerTabs >= 16, 'category tabs', `${filterTabs} filter, ${stickerTabs} sticker`);
 
+  await page.click('#searchToggle');
   await page.fill('#search', 'grunge');
   const message = await page.textContent('#searchMsg');
   check(/^[1-9]\d* filters/.test(message), 'search finds filters', message);
@@ -55,6 +56,7 @@ const check = (ok, name, detail = '') => {
   check(pressed >= 3 && pressed <= 6, 'surprise me picks 3-5 stickers and maybe a prop', String(pressed));
   const look = await page.textContent('#filterText');
   check(/Filter: .+ \u00b7 .+/.test(look), 'surprise me shows its theme', look);
+  await page.click('#tabs [data-tab="stickers"]'); // Clear shows on the Stickers tab only
   await page.click('#clearStickers');
   check((await page.$$eval('#stickerBtns button[aria-pressed="true"]', (items) => items.length)) === 0, 'clear stickers');
 
