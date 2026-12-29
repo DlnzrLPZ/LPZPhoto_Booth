@@ -141,6 +141,12 @@ const check = (ok, name, detail = '') => {
   const sheetPng = fs.readFileSync(await sheet.path());
   check(sheetPng.readUInt32BE(16) === 1200 && sheetPng.readUInt32BE(20) === 1800, 'print sheet is a 1200x1800 (4x6 in) png');
 
+  const [story] = await Promise.all([page.waitForEvent('download'), page.click('#story')]);
+  const storyPng = fs.readFileSync(await story.path());
+  check(storyPng.readUInt32BE(16) === 1080 && storyPng.readUInt32BE(20) === 1920, 'story is a 1080x1920 png');
+  check((await page.inputValue('#caption')) === `LPZ's Booth ${new Date().getFullYear()}`, 'caption carries the current year');
+  fs.copyFileSync(await story.path(), process.env.STORY_OUT || require('os').devNull);
+
   // screen light: page goes bright only while shooting
   await page.click('#tabs [data-tab="effects"]');
   await page.click('[data-fx="light"]');

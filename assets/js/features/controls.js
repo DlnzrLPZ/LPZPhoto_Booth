@@ -341,6 +341,9 @@ function initializeAppearanceControls() {
   };
   setColor(state.color);
   $('caption').oninput = (event) => ($('cap').textContent = event.target.value);
+  // the default caption always carries the current year
+  $('caption').value = `LPZ's Booth ${new Date().getFullYear()}`;
+  $('cap').textContent = $('caption').value;
 
   const root = document.documentElement;
   let themeTransitionTimeout;

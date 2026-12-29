@@ -62,7 +62,7 @@ export function renderStrip() {
     return button;
   }));
   $('stripCount').textContent = `${state.shots.length} of ${state.count}`;
-  for (const button of [downloadButton, resetButton, $('share'), $('printSheet')]) button.disabled = state.busy || state.shots.length === 0;
+  for (const button of [downloadButton, resetButton, $('share'), $('printSheet'), $('story')]) button.disabled = state.busy || state.shots.length === 0;
   gifButton.disabled = state.busy || state.shots.length < 2;
 }
 
@@ -274,6 +274,26 @@ function printSheet() {
   sheet.toBlob((blob) => save(blob, 'photo-print-4x6.png'));
 }
 
+// 1080x1920 picture for Instagram or LINE stories: the strip centred on a plain backdrop.
+function saveStory() {
+  const strip = buildStrip();
+  const story = document.createElement('canvas');
+  story.width = 1080;
+  story.height = 1920;
+  const context = story.getContext('2d');
+  // light backdrop behind a dark strip, dark behind a light one, so the edge always shows
+  context.fillStyle = inkFor(state.color) === '#ffffff' ? '#E7E3DB' : '#121214';
+  context.fillRect(0, 0, 1080, 1920);
+  // leave the top and bottom clear, where story apps put their own buttons
+  const scale = Math.min(920 / strip.width, 1520 / strip.height);
+  const [width, height] = [strip.width * scale, strip.height * scale];
+  context.shadowColor = 'rgba(0,0,0,0.25)';
+  context.shadowBlur = 40;
+  context.shadowOffsetY = 16;
+  context.drawImage(strip, (1080 - width) / 2, (1920 - height) / 2, width, height);
+  story.toBlob((blob) => save(blob, 'photo-story.png'));
+}
+
 function save(blob, name) {
   const anchor = document.createElement('a');
   anchor.href = URL.createObjectURL(blob);
@@ -362,6 +382,7 @@ export function initializePhotos() {
   $('share').hidden = !navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] });
   $('share').onclick = shareStrip;
   $('printSheet').onclick = printSheet;
+  $('story').onclick = saveStory;
   gifButton.onclick = downloadGif;
   setPhotoCount(state.count);
   initializeRestore();
