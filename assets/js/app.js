@@ -2,6 +2,7 @@ import { initializeControls } from './features/controls.js';
 import { startCamera } from './features/camera.js';
 import { initializePhotos } from './features/photos.js';
 import { initializeCheer } from './features/cheer.js';
+import { initializeMotion } from './features/motion.js';
 import { $, animateChange } from './core/state.js';
 
 const PEER_SCRIPT_URL = 'assets/js/vendor/peerjs.min.js';
@@ -87,6 +88,7 @@ const { setMode } = initializeControls({
 });
 initializePhotos();
 initializeCheer();
+initializeMotion();
 
 const roomCode = new URLSearchParams(location.search).get('room');
 const cameraReady = startCamera();
