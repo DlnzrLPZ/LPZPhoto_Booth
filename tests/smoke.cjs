@@ -56,6 +56,23 @@ const check = (ok, name, detail = '') => {
   check(pressed >= 3 && pressed <= 6, 'surprise me picks 3-5 stickers and maybe a prop', String(pressed));
   const look = await page.textContent('#filterText');
   check(/Filter: .+ \u00b7 .+/.test(look), 'surprise me shows its theme', look);
+  // every theme only names filters, stickers, colors and frames that exist
+  const missing = await page.evaluate(async () => {
+    const load = (file) => import(`/assets/js/data/${file}.js`);
+    const [{ THEMES }, { FILTERS }, stickers, { STRIP_COLORS }] = await Promise.all(['themes', 'filters', 'stickers', 'strip'].map(load));
+    const has = (category, label) => stickers.getStickersInCategory(category).some(([, sticker]) => sticker.label === label);
+    return THEMES.flatMap((theme) => [
+      ...theme.filters.filter((id) => !FILTERS[id]),
+      ...Object.entries(theme.stickers).flatMap(([category, labels]) => labels.filter((label) => !has(category, label))),
+      ...Object.entries(theme.words).flatMap(([category, labels]) => labels.filter((label) => !has(category, label))),
+      ...theme.props.filter((label) => !has('Props', label) && !has('Doodle', label)),
+      ...theme.looks.flatMap(([color, frame]) => [
+        ...(STRIP_COLORS.includes(color) ? [] : [color]),
+        ...(document.querySelector(`[data-frame="${frame}"]`) ? [] : [frame]),
+      ]),
+    ]);
+  });
+  check(missing.length === 0, 'surprise themes only use things that exist', missing.join(', '));
   await page.click('#tabs [data-tab="stickers"]'); // Clear shows on the Stickers tab only
   await page.click('#clearStickers');
   check((await page.$$eval('#stickerBtns button[aria-pressed="true"]', (items) => items.length)) === 0, 'clear stickers');

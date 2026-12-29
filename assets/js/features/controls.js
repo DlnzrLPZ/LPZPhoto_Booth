@@ -6,6 +6,9 @@ import { $, animateChange, press, session, state, stampText } from '../core/stat
 import { setPhotoCount, setSpare } from './photos.js';
 import { initializeBackdrop } from './backdrop.js';
 
+const pick = (items) => items[Math.floor(Math.random() * items.length)];
+const shuffle = (items) => [...items].sort(() => Math.random() - 0.5);
+
 function createCategoryTabs(box, host) {
   const categories = [...new Set([...host.children].map((button) => button.dataset.cat))];
   const show = (category) => {
@@ -62,10 +65,9 @@ function initializeFilters() {
       for (const button of buttons) found += (button.hidden = !button.dataset.name.includes(query)) ? 0 : 1;
       return found;
     },
-    // Picks a random filter, from the given ids when a theme is passed.
-    surprise(ids = null) {
-      const pool = ids ? buttons.filter((button) => ids.includes(button.dataset.id)) : buttons;
-      const button = pool[Math.floor(Math.random() * pool.length)];
+    // Picks a random filter from the given ids.
+    surprise(ids) {
+      const button = pick(buttons.filter((button) => ids.includes(button.dataset.id)));
       button.click();
       show(button.dataset.cat);
     },
@@ -221,29 +223,27 @@ function initializeStickers() {
       });
       return found;
     },
-    // 3-5 stickers from the given packs, each in its own spot around the edge, plus sometimes one face prop
-    // (glasses, crown...) that keeps its own spot on the face.
-    surprise(categories = STICKER_CATEGORIES) {
+    // 2-4 emoji and one word sticker from the theme, each in its own spot around the edge,
+    // plus sometimes one of the theme's face props (glasses, crown...) on the face.
+    surprise(theme) {
       clear();
-      const pick = (items) => items[Math.floor(Math.random() * items.length)];
-      const slots = [...STICKER_SLOTS].sort(() => Math.random() - 0.5);
-      const picked = new Set();
-      const total = 3 + Math.floor(Math.random() * 3);
-      while (picked.size < total) {
-        const category = pick(categories);
-        renderCategory(category);
-        picked.add(pick([...host.querySelectorAll(`button[data-cat="${category}"]`)]));
-      }
-      for (const button of picked) {
+      const buttonsFor = (packs) =>
+        Object.entries(packs).flatMap(([category, labels]) => {
+          renderCategory(category);
+          return [...host.querySelectorAll(`button[data-cat="${category}"]`)].filter((button) =>
+            labels.includes(button.getAttribute('aria-label').replace(/ sticker$/, ''))
+          );
+        });
+      const emoji = shuffle(buttonsFor(theme.stickers)).slice(0, 2 + Math.floor(Math.random() * 3));
+      const word = pick(buttonsFor(theme.words));
+      const slots = shuffle(STICKER_SLOTS);
+      for (const button of [...emoji, word]) {
         button.click();
         move(button.dataset.id, ...slots.pop());
       }
-      if (Math.random() < 0.6) {
-        renderCategory('Props');
-        pick([...host.querySelectorAll('button[data-cat="Props"]')]).click();
-      }
+      if (Math.random() < 0.6) pick(buttonsFor({ Props: theme.props, Doodle: theme.props })).click();
       select(null);
-      showCategory([...picked].pop().dataset.cat);
+      showCategory(emoji[0].dataset.cat);
     },
   };
 }
@@ -286,17 +286,23 @@ function initializeQuickTools(filters, stickers, showTab) {
     search.oninput();
   };
   $('clearStickers').onclick = stickers.clear;
+  let lastTheme;
   $('surprise').onclick = () => {
     search.value = '';
     search.oninput();
-    const pick = (items) => items[Math.floor(Math.random() * items.length)];
-    const theme = pick(THEMES);
+    // never the same theme twice in a row
+    const theme = pick(THEMES.filter((item) => item !== lastTheme));
+    lastTheme = theme;
     filters.surprise(theme.filters);
-    stickers.surprise(theme.packs);
-    // the strip color and frame are set by clicking their own buttons, so the strip updates as usual
-    const color = pick(theme.colors);
+    stickers.surprise(theme);
+    // effects, strip color and frame are set by clicking their own buttons, so everything updates as usual
+    for (const effect of ['grain', 'vignette', 'stamp']) {
+      const button = $('effects').querySelector(`[data-fx="${effect}"]`);
+      if (state.effects.has(effect) !== theme.effects.includes(effect)) button.click();
+    }
+    const [color, frame] = pick(theme.looks);
     [...$('swatches').children].find((button) => button.style.getPropertyValue('--c').trim() === color)?.click();
-    $('frame-picker').querySelector(`[data-frame="${pick(theme.frames)}"]`)?.click();
+    $('frame-picker').querySelector(`[data-frame="${frame}"]`)?.click();
     $('filterText').textContent += ' \u00b7 ' + theme.name;
   };
 }
