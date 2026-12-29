@@ -13,13 +13,16 @@
 .hero{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
 
 /* booth: camera, then one tool row, one category row, one choice row, shutter */
-.booth{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"room room" "stage stage" "status status" "tabs tools" "panel panel" "shoot shoot";align-content:start}
+.booth{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"room room" "stage stage" "tabs tools" "panel panel" "shoot shoot";align-content:start}
 .room{grid-area:room}
 .stage{grid-area:stage}
-.status{grid-area:status;justify-content:space-between;padding:8px 0 2px;font-size:12px}
+/* the status sits on top of the camera and only shows when it changes */
+.status{grid-area:stage;align-self:start;position:relative;z-index:5;justify-content:center;gap:6px;padding:10px;font-size:12px;color:#fff;pointer-events:none}
+.status>span:not(.visually-hidden){padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.6)}
+.status>span:not(.changed):not(.visually-hidden){position:absolute;visibility:hidden}
 .tabs{grid-area:tabs;gap:18px;border:0;padding:0}
 .row.quick{display:contents}
-.quick>*{grid-row:4;grid-column:2}
+.quick>*{grid-row:3;grid-column:2}
 .panel{grid-area:panel;gap:6px;padding:6px 0 8px}
 .row.between{grid-area:shoot}
 
@@ -33,7 +36,7 @@
 .quick>#searchToggle[aria-expanded="true"]{background:var(--accent);color:var(--bg)}
 .booth:not(:has(#stickerBtns [aria-pressed="true"])) #clearStickers{display:none}
 .quick:not(.open) #search,.quick:not(.open) #searchMsg{display:none}
-.booth:has(.quick.open){grid-template-areas:"room room" "stage stage" "status status" "tabs tools" "find find" "panel panel" "shoot shoot"}
+.booth:has(.quick.open){grid-template-areas:"room room" "stage stage" "tabs tools" "find find" "panel panel" "shoot shoot"}
 .quick.open #search{grid-area:find;width:100%;margin-top:6px}
 .quick.open #searchMsg{grid-area:find;justify-self:end;align-self:center;margin:6px 36px 0 0;font-size:12px;pointer-events:none}
 
@@ -63,16 +66,39 @@
 .room .msg,.room .qr{flex-basis:100%}
 #cheers{flex-wrap:nowrap;gap:4px}
 
+/* minimal: no lines, no outlines, soft corners; only the selection is filled */
+.stage{border-radius:16px;margin-bottom:10px}
+.tabs,#modes.nav{gap:2px}
+.tabs .tb,#modes .tb{min-height:36px;padding:0 12px;border:0;border-radius:99px;color:var(--muted)}
+.tabs .tb[aria-pressed="true"],#modes .tb[aria-pressed="true"]{color:var(--ink)}
+.panel .tb{background:transparent}
+.panel .ib{border-color:transparent;background:transparent;border-radius:14px}
+.panel .ib[aria-pressed="true"]{border-color:var(--accent);background:var(--surface)}
+.layout-picker{gap:2px}
+.layout-picker .tb{min-height:36px;min-width:40px;padding:0 10px;border:0;border-radius:99px}
+.layout-picker .tb[aria-pressed="true"]{color:var(--bg)}
+.layout-picker .tb[data-frame][aria-pressed="true"]:not([data-frame="plain"]):not([data-frame="film"]):not([data-frame="round"]){color:inherit}
+.pick{margin-bottom:-6px}
+.opts summary{border:0}
+.side .btn{border-color:transparent;border-radius:99px}
+.side .btn.line{background:var(--surface)}
+
+.room .btn,.room input{border-radius:99px;border-color:transparent}
+.room .btn.line,.room input{background:var(--surface)}
+#cheers .ib{border-color:transparent;background:transparent}
+
 /* desktop: size the camera from the window height, so camera, choices and Take fit on one screen */
 @media (min-width:900px){
   .bar{padding-top:12px;padding-bottom:12px}
-  .layout{--cam:clamp(480px,calc((100vh - 330px) * 4 / 3),760px);flex-wrap:nowrap;justify-content:center;gap:40px}
+  .layout{--cam:clamp(480px,calc((100vh - 300px) * 4 / 3),760px);flex-wrap:nowrap;justify-content:center;gap:40px}
   .booth{flex:0 1 var(--cam)}
-  .side{flex:0 0 260px;gap:14px}
+  .side{flex:0 0 284px;gap:14px}
   .side>.strip{align-self:center}
   /* download buttons stay in view next to a tall strip */
   .actions{position:sticky;bottom:0;background:var(--bg);padding:8px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .actions .btn{grid-column:1/-1}
+  .actions #download{grid-column:1/-1}
+  .actions .btn{padding:0 8px}
+  .actions:has(#share:not([hidden])) #gif{grid-column:1/-1}
   .actions #download{background:var(--ink);color:var(--bg)}
   .actions .tb.muted{align-self:center;justify-self:center}
   .actions .btn{min-height:44px}
@@ -89,7 +115,7 @@
   h1{font-size:30px}
   .count{font-size:96px}
   /* strip */
-  .side{gap:14px;border-top:1px solid var(--line);padding-top:20px}
+  .side{gap:14px}
   .strip{align-self:center;width:min(100%,240px)}
   .collage.strip,.horizontal.strip{width:min(100%,320px)}
   .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -119,13 +145,13 @@
 }
 /* big camera on phone: edge to edge, and it stays on screen while you pick filters */
 @media (max-width:640px){
-  .stage{margin-inline:-16px}
+  .stage{margin-inline:-16px;border-radius:0}
 }
 @media (max-width:640px) and (min-height:640px){
   .stage{position:sticky;top:0;z-index:4}
 }
 /* very narrow phones: keep the tab row inside the screen */
 @media (max-width:360px){
-  .tabs{gap:10px}
-  .bar .nav{gap:8px}
+  .tabs .tb,#modes .tb{min-width:0;padding:0 8px}
+  .bar .nav{gap:4px}
 }

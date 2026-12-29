@@ -22,4 +22,30 @@
 
 @keyframes drop{from{transform:translateY(-40px);opacity:0}}
 .strip.drop{animation:drop 700ms cubic-bezier(.2,.9,.3,1)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* sliding pill behind the selected option (positions are set by motion.js) */
+.glide{position:relative;isolation:isolate;--pill:var(--accent)}
+.tabs.glide,#modes.glide,.cats.glide{--pill:var(--surface)}
+.glide::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:var(--w,0);height:var(--h,0);transform:translate(var(--x,0),var(--y,0));background:var(--pill);border-radius:99px;opacity:0;pointer-events:none}
+.glide.on::before{opacity:1}
+.glide.moving::before{transition:transform 340ms var(--ease),width 340ms var(--ease),height 340ms var(--ease),opacity 160ms}
+.glide.glide.on>[aria-pressed="true"]{background:transparent;border-color:transparent}
+
+button:active:not(:disabled){transform:scale(.95)}
+@keyframes panel-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes chip-in{from{opacity:0;transform:translateX(12px)}}
+.panel{animation:panel-in 260ms var(--ease)}
+.panel .group>*{animation:chip-in 300ms var(--ease) backwards}
+.panel .group>:nth-child(2){animation-delay:25ms}
+.panel .group>:nth-child(3){animation-delay:50ms}
+.panel .group>:nth-child(4){animation-delay:75ms}
+.panel .group>:nth-child(5){animation-delay:100ms}
+.panel .group>:nth-child(6){animation-delay:125ms}
+.panel .group>:nth-child(n+7){animation-delay:150ms}
+.quick.open #search,.opts[open] .opts-body{animation:panel-in 240ms var(--ease)}
+
+/* status: a short note over the camera when something changes */
+@keyframes toast{0%{opacity:0;transform:translateY(-6px)}12%,75%{opacity:1;transform:none}100%{opacity:0}}
+.status>span{opacity:0}
+.status>.changed{animation:toast 1.8s var(--ease) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.status>.changed{opacity:1}}
