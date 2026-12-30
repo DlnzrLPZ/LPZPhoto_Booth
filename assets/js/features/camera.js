@@ -92,20 +92,26 @@ function addStamp(context, width, height) {
 }
 
 export function capture() {
-  const width = 800;
-  const height = 600;
   const canvas = document.createElement('canvas');
-  canvas.width = width * 2;
-  canvas.height = height * 2;
+  canvas.width = 1600;
+  canvas.height = 1200;
   const context = canvas.getContext('2d');
   context.scale(2, 2); // 1600x1200 photo, drawn in 800x600 units
+  drawFrame(context, canvas);
+  return canvas;
+}
+
+// One finished picture of what the camera sees; used for photos and for the video clip.
+export function drawFrame(context, canvas) {
+  const width = 800;
+  const height = 600;
   const paired = stage.classList.contains('paired');
   const photoWidth = paired ? width / 2 : width;
   context.filter = FILTERS[state.filter][1];
   drawCover(context, backdropOn() ? backdropCanvas : video, 0, 0, photoWidth, height, true);
   if (paired) drawCover(context, remote, photoWidth, 0, photoWidth, height, false);
   context.filter = 'none';
-  // getImageData ignores the 2x scale, so pass the real canvas size
+  // getImageData ignores the context scale, so pass the real canvas size
   if (!canvasFilterSupported) applyCssFilter(context, canvas.width, canvas.height, FILTERS[state.filter][1]);
   if (state.effects.has('grain')) addGrain(context, width, height);
   if (state.effects.has('vignette')) addVignette(context, width, height);
@@ -114,5 +120,4 @@ export function capture() {
     context.drawImage(session.stickerImages[id], sticker.x * photoWidth, sticker.y * height, sticker.w * photoWidth, sticker.w * photoWidth);
   }
   if (state.effects.has('stamp')) addStamp(context, width, height);
-  return canvas;
 }

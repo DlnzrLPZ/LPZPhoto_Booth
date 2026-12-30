@@ -75,6 +75,7 @@
     <div class="panel" data-panel="effects" hidden>
       <div class="group" id="effects">
         <button class="tb" type="button" data-fx="sound" aria-pressed="true">Sound</button>
+        <button class="tb" type="button" data-fx="clip" aria-pressed="true">Video clip</button>
         <button class="tb" type="button" data-fx="poses" aria-pressed="true">Pose tips</button>
         <button class="tb" type="button" data-fx="light" aria-pressed="false">Screen light</button>
         <button class="tb" type="button" data-fx="grain" aria-pressed="false">Film grain</button>
@@ -143,6 +144,12 @@
         <div class="field">
           <label for="caption">Caption</label>
           <input id="caption" type="text" value="LPZ's Booth" maxlength="40">
+          <div class="layout-picker" id="font-picker" role="group" aria-label="Caption font">
+            <button class="tb" type="button" data-font="clean" aria-pressed="true">Clean</button>
+            <button class="tb" type="button" data-font="hand" aria-pressed="false">Handwritten</button>
+            <button class="tb" type="button" data-font="type" aria-pressed="false">Typewriter</button>
+            <button class="tb" type="button" data-font="bold" aria-pressed="false">Bold</button>
+          </div>
         </div>
         <div class="colors" id="colors">
           <span>Strip color</span>
@@ -164,6 +171,7 @@
       <button class="btn line" id="share" type="button" hidden disabled>Share</button>
       <button class="btn line" id="story" type="button" disabled>Save for Story</button>
       <button class="btn line" id="gif" type="button" disabled>Download GIF</button>
+      <button class="btn line" id="clip" type="button" hidden>Download video</button>
       <button class="tb muted" id="printSheet" type="button" disabled>Print sheet (4x6)</button>
       <button class="tb muted" id="reset" type="button" disabled>Retake all</button>
     </div>

@@ -10,6 +10,7 @@ export const state = {
   spare: 0,
   spares: [],
   frame: 'plain',
+  font: 'clean',
   effects: new Set(),
   shots: [],
   busy: false,

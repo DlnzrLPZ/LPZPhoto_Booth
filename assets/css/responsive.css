@@ -75,10 +75,14 @@
 .panel .ib{border-color:transparent;background:transparent;border-radius:14px}
 .panel .ib[aria-pressed="true"]{border-color:var(--accent);background:var(--surface)}
 .layout-picker{gap:2px}
-.layout-picker .tb{min-height:36px;min-width:40px;padding:0 10px;border:0;border-radius:99px}
+.layout-picker .tb{min-height:36px;min-width:32px;padding:0 8px;border:0;border-radius:99px}
 .layout-picker .tb[aria-pressed="true"]{color:var(--bg)}
 .layout-picker .tb[data-frame][aria-pressed="true"]:not([data-frame="plain"]):not([data-frame="film"]):not([data-frame="round"]){color:inherit}
 .pick{margin-bottom:-6px}
+/* Story, GIF and video pair up; a leftover one takes the full row */
+.actions:has(#share:not([hidden])):has(#clip[hidden]) #gif,.actions:has(#share[hidden]):has(#clip:not([hidden])) #clip{grid-column:1/-1}
+/* once two people are connected, only the cheers stay, so the camera moves up */
+.booth:has(.stage.paired) .room>.row:not(:has(#cheers)),.booth:has(.stage.paired) .room>.msg,.booth:has(.stage.paired) .room>.qr{display:none}
 .opts summary{border:0}
 .side .btn{border-color:transparent;border-radius:99px}
 .side .btn.line{background:var(--surface)}
@@ -92,20 +96,19 @@
   .bar{padding-top:12px;padding-bottom:12px}
   .layout{--cam:clamp(480px,calc((100vh - 300px) * 4 / 3),760px);flex-wrap:nowrap;justify-content:center;gap:40px}
   .booth{flex:0 1 var(--cam)}
-  .side{flex:0 0 284px;gap:14px}
+  .side{flex:0 0 320px;gap:14px}
   .side>.strip{align-self:center}
-  /* download buttons stay in view next to a tall strip */
-  .actions{position:sticky;bottom:0;background:var(--bg);padding:8px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* download buttons sit above the strip, so a tall strip never hides them */
+  .side>.actions{order:1}
+  .side>.strip{order:2}
+  .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .actions #download{grid-column:1/-1}
   .actions .btn{padding:0 8px}
-  .actions:has(#share:not([hidden])) #gif{grid-column:1/-1}
   .actions #download{background:var(--ink);color:var(--bg)}
   .actions .tb.muted{align-self:center;justify-self:center}
   .actions .btn{min-height:44px}
   #take{border-radius:99px}
   .foot{justify-content:center;padding-top:28px;padding-bottom:24px}
-  .pick{align-items:flex-start}
-  .pick>span{line-height:44px}
 }
 /* phone only */
 @media (max-width:640px){
@@ -121,7 +124,6 @@
   .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .actions #download{grid-column:1/-1;background:var(--ink);color:var(--bg)}
   .actions .btn{padding:0 8px}
-  .actions:has(#share:not([hidden])) #gif{grid-column:1/-1}
   .actions .tb.muted{align-self:center;justify-self:center}
   .foot{padding-top:28px;padding-bottom:24px;font-size:12px}
   .foot .brand-mark{display:none}

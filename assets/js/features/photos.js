@@ -1,6 +1,7 @@
-import { EMOJI_FRAMES, inkFor, PHOTO_COUNTS, POSES, POSES_PAIR } from '../data/strip.js';
+import { EMOJI_FRAMES, FONTS, inkFor, PHOTO_COUNTS, POSES, POSES_PAIR } from '../data/strip.js';
 import { $, animateChange, press, session, setShotText, sleep, state, stampText } from '../core/state.js';
 import { capture } from './camera.js';
+import { forgetClip, startClip } from './clip.js';
 import { beep } from './sound.js';
 import { forgetStrip, keepStrip, readStrip, restoreStrip } from './keep.js';
 
@@ -83,6 +84,8 @@ export async function run(timer, frameIndex = null) {
   const total = frameIndex === null ? state.count + state.spare : state.count;
   const indexes = frameIndex === null ? Array.from({ length: total }, (_, index) => index) : [frameIndex];
   let completed = true;
+  if (frameIndex === null) forgetClip();
+  const endClip = frameIndex === null ? startClip() : () => {};
   try {
     for (const index of indexes) {
       setShotText(`${frameIndex === null ? 'Photo' : 'Retaking photo'} ${index + 1} of ${total}`);
@@ -115,6 +118,7 @@ export async function run(timer, frameIndex = null) {
     cameraMessage.textContent = 'The photo could not be captured. Check that your camera is still active.';
     animateChange(cameraMessage);
   } finally {
+    endClip(completed);
     document.body.classList.remove('lit');
     count.hidden = true;
     pose.hidden = true;
@@ -228,7 +232,8 @@ function buildStrip() {
     context.restore();
   });
   context.fillStyle = inkFor(background);
-  context.font = "500 28px 'Schibsted Grotesk', system-ui, sans-serif";
+  const [weight, size, family] = FONTS[state.font];
+  context.font = `${weight} ${size}px ${family}`;
   context.textAlign = 'center';
   context.fillText($('caption').value, width / 2, height - captionHeight / 2 + 4, width - padding * 2);
   context.font = "400 18px 'Schibsted Grotesk', system-ui, sans-serif";
@@ -341,6 +346,7 @@ export function setPhotoCount(count) {
   state.shots = [];
   state.spares = [];
   pickedSpare = null;
+  forgetClip();
   press($('count-picker'), $('count-picker').querySelector(`[data-count="${count}"]`));
   const strip = $('strip');
   strip.querySelectorAll('.frame').forEach((frame) => frame.remove());
@@ -374,6 +380,7 @@ export function initializePhotos() {
     state.shots = [];
     state.spares = [];
     pickedSpare = null;
+    forgetClip();
     forgetStrip();
     setShotText('Ready');
     renderStrip();
