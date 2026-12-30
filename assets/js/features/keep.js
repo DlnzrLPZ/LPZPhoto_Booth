@@ -1,4 +1,4 @@
-import { EMOJI_FRAMES, PHOTO_COUNTS } from '../data/strip.js';
+import { EMOJI_FRAMES, FONTS, PHOTO_COUNTS } from '../data/strip.js';
 import { $, state } from '../core/state.js';
 
 // Last strip lives in sessionStorage: survives refresh, gone when the tab closes.
@@ -20,6 +20,7 @@ export function keepStrip() {
       count: state.count,
       layout: state.layout,
       frame: state.frame,
+      font: state.font,
       color: state.color,
       caption: $('caption').value,
     }));
@@ -48,6 +49,7 @@ export async function restoreStrip(data) {
   const press = (selector) => document.querySelector(selector)?.click();
   press(`#count-picker [data-count="${data.count}"]`);
   if (LAYOUTS.includes(data.layout)) press(`#layout-picker [data-layout="${data.layout}"]`);
+  if (Object.hasOwn(FONTS, data.font)) press(`#font-picker [data-font="${data.font}"]`);
   if (FRAMES.includes(data.frame)) press(`#frame-picker [data-frame="${data.frame}"]`);
   if (/^#[0-9a-f]{6}$/i.test(data.color)) {
     const swatch = [...document.querySelectorAll('#swatches .swatch')]

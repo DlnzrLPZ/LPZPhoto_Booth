@@ -20,7 +20,7 @@ No account needed. The site is hosted on GitHub Pages and the photo booth runs i
 - Choose a vertical, grid or horizontal strip, then change its color, caption and frame.
 - Take 2 extra shots and swap them into the strip if you prefer them.
 - Retake one photo without starting the whole strip again.
-- Download your strip as a PNG or GIF, share it from a supported phone browser, save a story-sized picture, or make a 4 × 6 print sheet.
+- Download your strip as a PNG or GIF, share it from a supported phone browser, save a story-sized picture or a short video of the shoot, or make a 4 × 6 print sheet.
 - Restore your last strip after refreshing the page (while the tab is still open).
 - Switch between light and dark themes.
 

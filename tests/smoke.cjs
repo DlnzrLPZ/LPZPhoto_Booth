@@ -163,6 +163,12 @@ const check = (ok, name, detail = '') => {
   check(storyPng.readUInt32BE(16) === 1080 && storyPng.readUInt32BE(20) === 1920, 'story is a 1080x1920 png');
   check((await page.inputValue('#caption')) === `LPZ's Booth ${new Date().getFullYear()}`, 'caption carries the current year');
 
+  await page.evaluate(() => document.querySelector('[data-font="hand"]').click());
+  check(await page.evaluate(async () => (await document.fonts.load("700 40px 'LPZ Hand'")).length === 1), 'handwritten caption font loads');
+  check((await page.evaluate(() => document.getElementById('cap').style.fontFamily)).includes('LPZ Hand'), 'caption uses the chosen font');
+  const [clip] = await Promise.all([page.waitForEvent('download'), page.click('#clip')]);
+  check(/\.(mp4|webm)$/.test(clip.suggestedFilename()) && fs.statSync(await clip.path()).size > 20000, 'video clip downloads');
+
   // screen light: page goes bright only while shooting
   await page.click('#tabs [data-tab="effects"]');
   await page.click('[data-fx="light"]');

@@ -36,7 +36,7 @@ function glide(group) {
 }
 
 export function initializeMotion() {
-  for (const id of ['modes', 'tabs', 'timers', 'filterCats', 'stickerCats', 'filters', 'layout-picker', 'count-picker', 'spare-picker', 'frame-picker']) glide($(id));
+  for (const id of ['modes', 'tabs', 'timers', 'filterCats', 'stickerCats', 'filters', 'layout-picker', 'count-picker', 'spare-picker', 'frame-picker', 'font-picker']) glide($(id));
   for (const id of ['stickerBtns', 'effects', 'backdrops', 'theme', 'surprise']) {
     $(id).addEventListener('click', (event) => {
       const button = event.target.closest('button');

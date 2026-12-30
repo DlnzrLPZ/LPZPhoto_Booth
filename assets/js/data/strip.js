@@ -7,6 +7,14 @@ export function inkFor(hex) {
   return red * 0.299 + green * 0.587 + blue * 0.114 > 150 ? '#111111' : '#ffffff';
 }
 
+// Caption fonts: weight, size on the downloaded strip, family.
+export const FONTS = {
+  clean: [500, 28, "'Schibsted Grotesk', system-ui, sans-serif"],
+  hand: [700, 40, "'LPZ Hand', cursive"],
+  type: [700, 28, "'LPZ Type', monospace"],
+  bold: [400, 32, "'LPZ Bold', Impact, sans-serif"],
+};
+
 // One tip per shot, like the four-frame story of a real booth.
 export const POSES = ['Polite smile', 'Giggle', 'Silly pose', 'Pure chaos', 'Wink', 'Cool', 'Surprise', 'Big hug'];
 // Two people online: start calm, finish silly. Hand heart works well because each makes half.

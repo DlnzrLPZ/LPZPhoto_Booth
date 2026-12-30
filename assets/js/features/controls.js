@@ -1,3 +1,4 @@
+import { FONTS } from '../data/strip.js';
 import { FILTERS } from '../data/filters.js';
 import { getSticker, getStickersInCategory, STICKER_CATEGORIES } from '../data/stickers.js';
 import { EMOJI_FRAMES, STRIP_COLORS, inkFor } from '../data/strip.js';
@@ -410,7 +411,16 @@ function initializeEffects() {
   initializeBackdrop();
   const stage = $('stage');
   $('fxDate').textContent = stampText();
-  state.effects.add('sound').add('poses');
+  state.effects.add('sound').add('poses').add('clip');
+  $('font-picker').onclick = (event) => {
+    const button = event.target.closest('[data-font]');
+    if (!button) return;
+    state.font = button.dataset.font;
+    press($('font-picker'), button);
+    const [weight, size, family] = FONTS[state.font];
+    $('cap').style.font = `${weight} ${Math.round(size * 0.47)}px ${family}`;
+    document.fonts.load(`${weight} ${size}px ${family}`); // ready before the strip is drawn
+  };
   $('effects').onclick = (event) => {
     const button = event.target.closest('[data-fx]');
     if (!button) return;
